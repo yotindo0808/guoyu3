@@ -1615,7 +1615,7 @@ function structSlides() {
   return L.structQ.map((x, i) => {
     const lb = `課文結構${i + 1}：${x.seg}`; const tag = kick(x.seg);
     const para = x.p.length ? el("details", { class: "pqpara" }, `<summary>看第 ${x.p.join("、")} 段課文</summary>${x.p.map(n => `<p class="para">${paraHTML(n - 1)}</p>`).join("")}`) : null;
-    if (x.type === "order") { const stem = el("div", { class: "stem" }, mk(x.q)); const box = ordBox(x.cards, lb, { inst: "依照作者走的順序，一󠇢張一󠇢張按。", ph: "第一站 → 第二站 → 第三站 → 第四站" }); const s = slide("", tag, sayRow(stem), stem, box, para); s.reveal = () => {}; return s; }
+    if (x.type === "order") { const stem = el("div", { class: "stem" }, mk(x.q)); const box = ordBox(x.cards, lb, { inst: x.inst || "依照作者走的順序，一󠇢張一󠇢張按。", ph: x.ph || "第一站 → 第二站 → 第三站 → 第四站" }); const s = slide("", tag, sayRow(stem), stem, box, para); s.reveal = () => {}; return s; }
     const c = choiceQ(mk(x.q), x.opts, x.ans, lb); const s = slide("", tag, sayRow(c), c, para); s.reveal = c.reveal; return s;
   });
 }
@@ -1628,14 +1628,14 @@ function towerSlide() {
     const ctx = {}; const mine = []; const body = el("div", { class: "rbody" });
     T.rows.forEach(r => { const row = el("div", { class: "rrow" }); row.append(el("div", { class: "rh" }, r.h)); const cell = el("div", { class: "rc" }); const v = r.cells[k];
       if (proj()) { String(v).split(/(\{[^}]*\})/).forEach(p => { const m = p.match(/^\{(.*)\}$/); if (m) cell.append(peekBox(m[1], "inl")); else if (p) cell.insertAdjacentHTML("beforeend", p); }); }
-      else { const line = fillLine(bparts(v), [], ctx, `參觀路線：${c}${r.h}`); mine.push(...line.blanks); cell.append(line); }
+      else { const line = fillLine(bparts(v), [], ctx, `${T.name || "參觀路線"}：${c}${r.h}`); mine.push(...line.blanks); cell.append(line); }
       row.append(cell); body.append(row); });
     blanks.push(...mine);
     const ans = T.rows.map(r => (String(r.cells[k]).match(/\{([^}]*)\}/g) || []).map(x => x.slice(1, -1))).flat();
     const others = shuffle(T.bank.filter(b => !ans.includes(b))).slice(0, 2);
     const close = el("button", { type: "button", class: "btn rclose", "aria-label": "關閉" }, "✕ 關閉");
     const panel = el("div", { class: "rpanel", role: "dialog", "aria-modal": "true", "aria-label": c });
-    panel.append(el("div", { class: "rhead" }, `${pic(T.imgs[k], c)}<div class="rname"><span class="rno">第 ${k + 1} 站</span>${c}</div>`), body);
+    panel.append(el("div", { class: "rhead" }, `${pic(T.imgs[k], c)}<div class="rname"><span class="rno">第 ${k + 1} ${T.unit || "站"}</span>${c}</div>`), body);
     if (!proj()) panel.append(bankBox(shuffle([...ans, ...others]).map(b => ({ t: b, h: b })), ctx));
     panel.append(el("div", { class: "rfoot" }, "")); panel.lastChild.append(close);
     const wrap = el("div", { class: "rpop", hidden: "" }); wrap.append(panel);
@@ -1644,10 +1644,10 @@ function towerSlide() {
     const esc = e => { if (e.key === "Escape") hide(); };
     const show = () => { wrap.hidden = false; document.addEventListener("keydown", esc); ctx.slideBlanks = mine; const b = mine.find(x => !x.classList.contains("ok")); if (b) b.click(); else close.focus(); };
     close.onclick = hide; wrap.onclick = e => { if (e.target === wrap) hide(); }; card.onclick = show;
-    route.append(card); if (k < T.cols.length - 1) route.append(el("div", { class: "rarrow", "aria-hidden": "true" }, "➜"));
+    route.append(card); if (k < T.cols.length - 1 && T.arrow !== false) route.append(el("div", { class: "rarrow", "aria-hidden": "true" }, "➜"));
     return wrap;
   });
-  const s = slide("", kick("參觀路線"), el("div", { class: "hint" }, "照著作者走的順序，按一󠇡下每一󠇡站看看。"), route, ...pops);
+  const s = slide("", kick(T.name || "參觀路線"), el("div", { class: "hint" }, T.inst || "照著作者走的順序，按一󠇡下每一󠇡站看看。"), route, ...pops);
   s.reveal = () => { revealBlanks(blanks); route.querySelectorAll(".rstop").forEach(c => c.classList.add("seen")); };
   return s;
 }
@@ -1686,7 +1686,7 @@ function hwRowSlide(r, label) {
     else { let m = null; ans.forEach(w => { const x = markWord(para, w); m = m || x; }); tip.disabled = true; tip.textContent = "答案框起來了"; logText(tid, "打開課文段落、框出答案"); if (m) m.scrollIntoView({ block: "nearest" }); }
   };
   const left = [el("div", { class: "hwhead" }, `${pic(r.pic, r.h)}<b class="hwh">${r.h}</b>`)];
-  const s = slide("hwrow", kick("習作 65 頁"), splitBox(left, [sayRow(stem), stem, chips, tip, para]));
+  const s = slide("hwrow", kick(L.hw65.kick || "習作 65 頁"), splitBox(left, [sayRow(stem), stem, chips, tip, para]));
   s.onshow = () => { ctx.slideBlanks = line.blanks; const b = line.blanks.find(x => !x.classList.contains("ok")); if (b) b.click(); };
   s.reveal = () => { revealBlanks(line.blanks); para.hidden = false; };
   return s;
@@ -1694,7 +1694,7 @@ function hwRowSlide(r, label) {
 /* 整張行程表：排法和習作一󠇡樣，括號裡的答案按一󠇡下才出現，用來對答案、照著抄回習作 */
 function hwTableSlide(H, title) {
   const tb = el("div", { class: "hwtable", role: "table", "aria-label": H.title });
-  tb.append(el("div", { class: "hwr hwth", role: "row" }, '<span role="columnheader">行程</span><span role="columnheader">活動內容</span>'));
+  tb.append(el("div", { class: "hwr hwth", role: "row" }, `<span role="columnheader">${(H.cols || ["行程", "活動內容"])[0]}</span><span role="columnheader">${(H.cols || ["行程", "活動內容"])[1]}</span>`));
   const boxes = [];
   H.rows.forEach(r => {
     const row = el("div", { class: "hwr" + (hwAns(r.t).length ? "" : " plain"), role: "row" }); row.append(el("span", { class: "hwc1", role: "cell" }, r.h));
@@ -1704,7 +1704,7 @@ function hwTableSlide(H, title) {
   });
   const all = el("button", { type: "button", class: "btn hwall" }, "👀 全部顯示");
   all.onclick = () => boxes.forEach(b => b.classList.add("open"));
-  const s = slide("hwtab", kick(title || "習作 65 頁"), el("div", { class: "hwq" }, H.q), tb, el("div", { class: "hwfoot" }, ""));
+  const s = slide("hwtab", kick(title || H.kick || "習作 65 頁"), el("div", { class: "hwq" }, H.q), tb, el("div", { class: "hwfoot" }, ""));
   s.querySelector(".hwfoot").append(all, el("span", { class: "hint only-stu" }, "按一󠇡下括號看答案，照著寫到習作上。"));
   s.reveal = () => all.click();
   return s;
@@ -1712,7 +1712,7 @@ function hwTableSlide(H, title) {
 function hwSlides() {
   const H = L.hw65; if (!H) return [];
   if (proj()) return [hwTableSlide(H)];
-  return [...H.rows.filter(r => hwAns(r.t).length).map(r => hwRowSlide(r, `習作65頁：${r.h}`)), hwTableSlide(H, "整張行程表")];
+  return [...H.rows.filter(r => hwAns(r.t).length).map(r => hwRowSlide(r, `${H.name || "習作65頁"}：${r.h}`)), hwTableSlide(H, H.tableName || "整張行程表")];
 }
 
 /* ══════════ 各分頁 ══════════ */
@@ -1724,8 +1724,8 @@ const VIEWS = {
         { name: "背景知識", hint: "先用圖片和生活經驗想一󠇢想，再讀課文。", slides: L.bg.map(bgSlide), extra: iconLegend() },
         { name: "分段讀", hint: "畫底線的是詞語，按一󠇡下看意思󠇢；黃色底的字是本課生字。", slides: [...Array(n).keys()].map(i => paraSlide(i)) },
         { name: "課文結構", slides: structSlides() },
-        { name: "參觀路線", hint: "按一󠇡下每一󠇡站，看看那裡有什麼。", slides: [towerSlide()] },
-        ...(L.hw65 ? [{ name: "習作65頁", hint: "和習作第 65 頁一󠇡樣的行程表。先讓學生說，再按括號看答案。", slides: hwSlides() }] : []),
+        ...(L.towers ? [{ name: L.towers.name || "參觀路線", hint: L.towers.hintProj || "按一󠇡下每一󠇡站，看看那裡有什麼。", slides: [towerSlide()] }] : []),
+        ...(L.hw65 ? [{ name: L.hw65.name || "習作65頁", hint: L.hw65.hintProj || "和習作第 65 頁一󠇡樣的行程表。先讓學生說，再按括號看答案。", slides: hwSlides() }] : []),
         { name: "段落大意", hint: "先按空󠇡格，再按詞語。", slides: bankSlides(L.summary.map(x => x.t), L.sumBank, "段落大意", { kick: L.summary.map(x => x.label) }) },
         { name: "提問", slides: L.projq.map(projQSlide), extra: iconLegend() },
       ];
@@ -1745,10 +1745,10 @@ const VIEWS = {
           () => fillBox(x.fill, x.bank, `${lb}：句框＋詞庫`), () => openBox("用句框說或寫出答案。", x.frame, [], `${lb}：句框`), () => openBox("用自己的話說或寫出答案。", "", [], `${lb}：自己回答`)] }); })() : frameSlide(x.q, x.frame, x.ref, `理解與推論${i + 1}：${x.q}`)));
     const secs = [
       { name: "分段讀", hint: "按詞語可以看意思󠇢。", slides: [...Array(n).keys()].map(i => paraSlide(i)) },
-      { name: "課文結構", hint: "這一󠇡課分成起因、經過、收穫三部分。", slides: structSlides() },
+      { name: "課文結構", hint: L.structHint || "這一󠇡課分成起因、經過、收穫三部分。", slides: structSlides() },
       { name: "段落大意", hint: "先按空󠇡格，再按詞語。詞庫裡有用不󠇡到的詞。", slides: bankSlides(L.summary.map(x => x.t), L.sumBank, "段落大意", { kick: L.summary.map(x => x.label) }) },
-      { name: "參觀路線", hint: "按一󠇡下每一󠇡站，在跳出來的視窗裡填空󠇡。", slides: [towerSlide()] },
-      ...(L.hw65 ? [{ name: "習作65頁", hint: "和習作第 65 頁一󠇡樣，一󠇡列一󠇡列填。不󠇡會的時候按「給我提示」，最後看整張表抄到習作上。", slides: hwSlides() }] : []),
+      ...(L.towers ? [{ name: L.towers.name || "參觀路線", hint: L.towers.hintStu || "按一󠇡下每一󠇡站，在跳出來的視窗裡填空󠇡。", slides: [towerSlide()] }] : []),
+      ...(L.hw65 ? [{ name: L.hw65.name || "習作65頁", hint: L.hw65.hintStu || "和習作第 65 頁一󠇡樣，一󠇡列一󠇡列填。不󠇡會的時候按「給我提示」，最後看整張表抄到習作上。", slides: hwSlides() }] : []),
       { name: "理解與推論", hint: "先自己試試看；需要時按「給我提示」。", slides: R },
       { name: "完成", slides: [finishSlide()] },
     ];
@@ -1892,18 +1892,17 @@ const VIEWS = {
       const jl = (P, k, i, pat) => ladderSlide({ type: "jx", label: `${pat} 第 ${i + 1} 題`, kick: `${pat}　第 ${i + 1} 題`, ref: P.cards.join(""), stem: P.pic ? [el("div", { class: "ladpic" }, pic(P.pic, "看圖說說看")), el("div", { class: "hint", style: "text-align:center" }, "看圖，說說看圖裡有什麼。")] : null,
         makers: [() => ordBox(P.cards, `${pat}${i + 1}：詞卡排句`), () => fillBox(P.fill, P.bank, `${pat}${i + 1}：句框＋詞庫`),
           () => openBox(`照著句框，用「${pat}」說或寫一󠇡句。`, k.frame3, k.kws, `${pat}${i + 1}：句框`), () => openBox(`用「${pat}」自己造一󠇡句。`, "", k.kws, `${pat}${i + 1}：自己造句`)] });
-      const B = L.bd;
-      const bd1 = slide("", kick("看示範"), el("div", { class: "stem big-line" }, B.lkws.reduce((t, k) => t.split(k).join(`\u0001${k}\u0002`), B.demo).replace(/\u0001/g, '<b class="kw">').replace(/\u0002/g, "</b>")), el("div", { class: "hint" }, B.hint), sayBtn(B.demo, "唸句子󠇡"));
-      const secs = [{ name: J.pat, hint: "先看示範，再一󠇢題一󠇢題練習。需要時按「給我提示」。", slides: [s1, ...J.ladder.map((P, i) => jl(P, J, i, J.pat))] },
-        { name: B.pat, hint: "看示範 → 想一󠇢想 → 看圖練習。需要時按「給我提示」。", slides: (() => {
-          /* ① 看示範：課文句子󠇡分成四塊上色 */
-          const C4 = ["b1", "b2", "b2", "b3"]; const blk = el("div", { class: "blocks" }); B.demoParts.forEach((t, k) => blk.append(el("span", { class: "blk " + C4[k] }, t))); blk.append(el("span", { class: "blk" }, "。"));
-          const lg = el("div", { class: "blegend" }); B.blocks.forEach((t, k) => k !== 2 && lg.append(el("span", { class: "blk " + C4[k] }, t)));
+      const bdSec = B => ({ name: B.pat, hint: "看示範 → 想一󠇢想 → 看圖練習。需要時按「給我提示」。", slides: (() => {
+          /* ① 看示範：課文句子󠇡分塊上色（cols 可自訂，預設「哪裡／有／有／還有」） */
+          const C4 = B.cols || ["b1", "b2", "b2", "b3"]; const blk = el("div", { class: "blocks" }); B.demoParts.forEach((t, k) => blk.append(el("span", { class: "blk " + C4[k] }, t))); blk.append(el("span", { class: "blk" }, "。"));
+          const lg = el("div", { class: "blegend" }); const seen = new Set(); B.blocks.forEach((t, k) => { if (seen.has(C4[k])) return; seen.add(C4[k]); lg.append(el("span", { class: "blk " + C4[k] }, t)); });
           const b1 = slide("", kick("① 看示範"), el("div", { class: "stem" }, "課文裡的句子󠇡："), blk, lg, el("div", { class: "hint big-line" }, B.explain), sayBtn(B.demoParts.join("") + "。", "唸句子󠇡"));
           /* ② 想一󠇢想：哪一󠇡句用對了 */
           const c = choiceQ(mk(B.think.q), B.think.opts, B.think.ans, `${B.pat}：想一󠇢想`); const b2 = slide("", kick("② 想一󠇢想"), sayRow(c), c, refBox(esc(B.think.why))); b2.reveal = c.reveal;
           return [b1, b2, ...B.ladder.map((P, i) => jl(P, { frame3: B.frame3, kws: B.lkws }, i, B.pat))];
-        })() },
+        })() });
+      const secs = [{ name: J.pat, hint: "先看示範，再一󠇢題一󠇢題練習。需要時按「給我提示」。", slides: [s1, ...J.ladder.map((P, i) => jl(P, J, i, J.pat))] },
+        ...(L.bds || [L.bd]).map(bdSec),
         { name: "完成", slides: [finishSlide()] }];
       return deck(secs, { submit: true });
     }
@@ -1924,13 +1923,14 @@ const VIEWS = {
     }
     const secs = [{ name: J.pat, hint: T === "base" ? "看示範 → 換情況 → 換情況和做什麼 → 排排看" : "看示範 → 仿寫 → 替換 → 補完 → 自己造句 → 接成兩句", slides, seq: true }];
     if (T !== "base") {
-      const B = L.bd;
+      (L.bds || [L.bd]).forEach(B => {
       const bd1 = slide("", kick("看示範"), el("div", { class: "stem big-line" }, B.kws.reduce((t, k) => t.split(k).join(`\u0001${k}\u0002`), B.demo).replace(/\u0001/g, '<b class="kw">').replace(/\u0002/g, "</b>")), el("div", { class: "hint" }, B.hint), sayBtn(B.demo, "唸句子󠇡"));
       const w2 = writeBox(`${B.pat}：仿寫`); w2.querySelector("textarea").value = B.copy.pre;
       const bd2 = slide("", kick("仿寫"), el("div", { class: "stem big-line" }, `${B.copy.pre}〔　〕。`), w2, refBox(esc(B.copy.pre + B.copy.ref + "。")));
       const w3 = writeBox(`${B.pat}：自己造句`); const c3 = el("div", { class: "selfck only-stu" }); c3.append(el("div", { class: "hint" }, "寫完檢查："), checklist(B.ck));
       const bd3 = slide("", kick("自己造句"), el("div", { class: "stem" }, `用「${B.pat}」自己造一󠇡句。`), w3, c3, refBox(esc(B.ownRef)));
       secs.push({ name: B.pat, slides: [bd1, bd2, bd3], seq: true });
+      });
       secs.push({ name: "照樣寫", hint: "照著課文的句子󠇡，換上自己的詞。", slides: L.phrase.map((p, i) => { const w = writeBox(`照樣寫${i + 1}`); return slide("", kick(p.pat), el("div", { class: "stem big-line" }, `課文：${p.orig}`), el("div", { class: "stem big-line" }, p.stem.map(x => x === 0 ? "〔　〕" : x).join("")), w, refBox(esc(p.ref))); }) });
     }
     if (T !== "proj") secs.push({ name: "完成", slides: [finishSlide()] });
