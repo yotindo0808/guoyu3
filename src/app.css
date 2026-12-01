@@ -1301,20 +1301,25 @@ html.proj .hwtable { background: #fff; color: #222; }
 .ladsplit .chip { font-size: 1.05em; padding: .3em .7em; }
 @media (orientation: portrait) { .ladsplit .split { grid-template-columns: 1fr; } .ladsplit .ladpic .pic { max-height: 22vh; width: auto; } }
 .fixs { font-size: 34px; line-height: 1.3; vertical-align: middle; margin: .3em 0 .1em; letter-spacing: .06em; }
-/* 投影上課的生字頁：彩色生字放大；造詞網不分左右，詞和圖直接排成卡片，字放大 */
-.cslide.teach { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); }
-html.proj .cslide.teach .cimg .row img { width: clamp(180px, 19vw, 250px); }
-.cslide.teach .cimg { gap: 8px; }
-html.proj .cslide.teach .cglyph { font-size: 8em; }
-.cslide.teach .cimg .zb { font-size: 2.6em; }
-.cslide.teach .radb { font-size: 1.4em; }
-.cunlock { font-size: 15px; padding: 6px 12px; }
-.znet.zlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-content: start; }
-.znet.zlist .zcard { min-height: 76px; gap: 14px; padding: 4px 14px; }
-.znet.zlist .zcard .zh { font-size: 2.2em; width: 1.5em; }
-.znet.zlist .zcard .zw { font-size: 1.85em; letter-spacing: .06em; white-space: nowrap; }
-.znet.zlist .zcard .zx { font-size: 2em; }
-.cslide.teach .bj { font-size: 2em; padding: 2px 16px; }
-.cslide.teach .bjs .plus { font-size: 1.6em; }
-.cslide.teach .zin { font-size: 1.7em; width: 7em; }
-.cslide.teach .zmine .zq { font-size: 2em; }
+/* 投影上課的生字頁：彩色生字放大；造詞網不分左右，詞和圖直接排成卡片。
+   這一頁不自動縮放，字級跟著畫面寬高走，教室大螢幕和平板都放得下 */
+.cslide.teach { font-size: clamp(19px, min(1.75vw, 3.3vh), 40px); grid-template-columns: auto minmax(0, 1fr); gap: 1.4em; }
+html.big .cslide.teach { font-size: clamp(20px, min(1.95vw, 3.7vh), 44px); }
+.cslide.teach .cimg { gap: .35em; }
+html.proj .cslide.teach .cimg .row img { width: min(20vw, 36vh); max-width: 420px; }
+html.proj .cslide.teach .cglyph { font-size: 7em; }
+.cslide.teach .cimg .zb { font-size: 2.2em; }
+.cslide.teach .radb { font-size: 1.3em; }
+.cunlock { font-size: .7em; padding: .3em .6em; }
+.znet.zlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; align-content: start; }
+.znet.zlist .zcard { min-height: 3.6em; gap: .6em; padding: .2em .7em; }
+.znet.zlist .zcard .zh { font-size: 2em; width: 1.4em; }
+.znet.zlist .zcard .zh .pic { width: 2.6em; height: auto; }
+.znet.zlist .zcard .zw { font-size: 1.75em; letter-spacing: .04em; white-space: nowrap; }
+.znet.zlist .zcard .zx { font-size: 1.7em; }
+.cslide.teach .bjrow { min-height: 2.8em; }
+.cslide.teach .bj { font-size: 1.8em; padding: 0 .45em; }
+.cslide.teach .bjs .plus { font-size: 1.4em; }
+.cslide.teach .stepbtn { font-size: 1.1em; }
+.cslide.teach .zin { font-size: 1.5em; width: 6em; }
+.cslide.teach .zmine .zq { font-size: 1.7em; }

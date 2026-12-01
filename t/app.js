@@ -1799,7 +1799,18 @@ const VIEWS = {
         mine.append(el("span", { class: "zq" }, "💬"), inp, add);
         right.append(bjRow, el("div", { class: "znetwrap" }, ""), mine);
         right.querySelector(".znetwrap").append(net, flipAll);
-        const g = el("div", { class: "cslide teach" }); g.append(left, right); return slide("", g);
+        const g = el("div", { class: "cslide teach" }); g.append(left, right);
+        /* 這一󠇡頁不󠇡自動縮放：字級改由畫面大小決定（見 app.css），大螢幕才不󠇡會把卡片撐破 */
+        const sl = slide("", g); sl.dataset.nofit = "1";
+        /* 詞比較多、或開了「放大」時，放不󠇡下就把這一󠇡頁的字一󠇢點一󠇢點縮小，直到不󠇡用捲動 */
+        const shrink = () => { if (!g.isConnected || !sl.offsetParent) return; g.style.fontSize = ""; let fs = parseFloat(getComputedStyle(g).fontSize);
+          const over = () => sl.scrollHeight > sl.clientHeight + 1 || [...g.querySelectorAll(".zcard, .cimg")].some(x => x.scrollWidth > x.clientWidth + 1);
+          while (over() && fs > 13) { fs -= 1; g.style.fontSize = fs + "px"; } };
+        sl.onshow = () => requestAnimationFrame(shrink);
+        g.addEventListener("click", () => setTimeout(shrink, 30));
+        addEventListener("resize", () => requestAnimationFrame(shrink));
+        new MutationObserver(() => requestAnimationFrame(shrink)).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+        return sl;
       });
       return deck([{ name: "生字", hint: "看圖認字 → ✂️ 拆一󠇢拆 → 翻開造詞網 → 💬 還能造什麼詞？", slides, dotChars: L.cards.map(c => c.c) }]);
     }
