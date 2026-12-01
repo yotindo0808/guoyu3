@@ -789,12 +789,12 @@ function pzBox(c, N) {
   /* 拖拉：拖的時候恢復原本大小；放到正確位置附近才吸附 */
   pcs.forEach(o => {
     let off = null;
-    o.d.addEventListener("pointerdown", e => { if (o.placed) return; e.preventDefault(); o.d.setPointerCapture(e.pointerId); const r = stage.getBoundingClientRect();
+    o.d.addEventListener("pointerdown", e => { e.stopPropagation(); if (o.placed) return; e.preventDefault(); o.d.setPointerCapture(e.pointerId); const r = stage.getBoundingClientRect();
       const left = parseFloat(o.d.style.left), top = parseFloat(o.d.style.top);
       off = [e.clientX - r.left - left, e.clientY - r.top - top]; off = [off[0] / o.ts, off[1] / o.ts];
       o.d.classList.add("drag"); put(o, e.clientX - r.left - off[0], e.clientY - r.top - off[1], 1); });
     o.d.addEventListener("pointermove", e => { if (!off) return; const r = stage.getBoundingClientRect(); put(o, e.clientX - r.left - off[0], e.clientY - r.top - off[1], 1); });
-    const up = () => { if (!off) return; off = null; o.d.classList.remove("drag");
+    const up = e => { if (e) e.stopPropagation(); if (!off) return; off = null; o.d.classList.remove("drag");
       const tx = FX + o.p.x * S, ty = FY + o.p.y * S, cx = parseFloat(o.d.style.left), cy = parseFloat(o.d.style.top);
       const near = Math.hypot(cx - tx, cy - ty) < S * .14;
       if (near && o.k === next) return place(o);

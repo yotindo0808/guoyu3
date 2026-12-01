@@ -991,7 +991,7 @@ function deck(sections, o = {}) {
   next.onclick = () => { const s = sections[pos.s]; if (pos.i < s.slides.length - 1) go(pos.s, pos.i + 1); else if (pos.s < sections.length - 1) go(pos.s + 1, 0); };
   stage.addEventListener("click", () => setTimeout(paintDots, 0)); stage.addEventListener("change", () => setTimeout(paintDots, 0));
   let sx = null, sy = 0;
-  stage.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || pen.on || e.target.closest("button, input, textarea, canvas")) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || pen.on || e.target.closest("button, input, textarea, canvas, .pzstage")) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
   stage.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev).click(); });
   root.keyNav = e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $("#result").classList.contains("show")) return; if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next.click(); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev.click(); } else if ((e.key === " " || e.key === "ArrowDown") && proj() && VEIL.on) { if (revealNext(host.firstChild)) e.preventDefault(); } };
   root.current = () => host.firstChild;
