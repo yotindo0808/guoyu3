@@ -13,7 +13,7 @@ async function openLesson(id, key) {
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(S.i) }, key, ub(S.c));
   const data = JSON.parse(new TextDecoder().decode(pt));
   if (!PLACEHOLDER[id]) PLACEHOLDER[id] = { text: (L0.text || []).slice(), img: (L0.cards || []).map(c => c.img || "") };
-  L0.text = data.text; (L0.cards || []).forEach((c, k) => { if (data.img[k]) c.img = data.img[k]; }); L0._open = true;
+  L0.text = data.text; (L0.cards || []).forEach((c, k) => { if (data.img[k]) c.img = data.img[k]; c.parts = (data.parts || [])[k] || null; }); L0._open = true;
 }
 /* 課次載入後：這個分頁已解鎖就順便打開 */
 onLessonLoaded = async id => { if (KEY) { try { await openLesson(id, KEY); } catch (e) {} } };
@@ -25,7 +25,7 @@ async function openWithKey(key) {
   if (page() === "lesson") render();
 }
 function relock() {
-  Object.keys(PLACEHOLDER).forEach(id => { const L0 = LESSONS[id]; if (!L0) return; L0.text = PLACEHOLDER[id].text.slice(); (L0.cards || []).forEach((c, k) => c.img = PLACEHOLDER[id].img[k]); L0._open = false; });
+  Object.keys(PLACEHOLDER).forEach(id => { const L0 = LESSONS[id]; if (!L0) return; L0.text = PLACEHOLDER[id].text.slice(); (L0.cards || []).forEach((c, k) => { c.img = PLACEHOLDER[id].img[k]; c.parts = null; }); L0._open = false; });
   UNLOCKED = false; KEY = null; try { sessionStorage.removeItem("kwkey4"); } catch (e) {}
   paintLockBtn(); if (page() === "lesson") render();
 }

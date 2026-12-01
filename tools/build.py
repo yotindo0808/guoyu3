@@ -140,10 +140,21 @@ def build_lesson(lid, key, keep=None):
     imgdir = os.path.join(PRIV, f"img{lid}")
     imgs = [webp_uri(os.path.join(imgdir, f"{c['c']}.png")) if os.path.exists(os.path.join(imgdir, f"{c['c']}.png")) else "" for c in L["cards"]]
     for c in D["cards"]: c["img"] = ""
+    # 依顏色把彩色生字切成部件（投影上課「拼部件」用），和彩色生字一起加密
+    import parts as _parts
+    def _pz(c):
+        f = os.path.join(imgdir, f"{c['c']}.png")
+        if not os.path.exists(f): return []
+        out = []
+        for p in _parts.split(f):
+            buf = io.BytesIO(); p["img"].save(buf, "WEBP", quality=90, method=6)
+            out.append({"u": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(), "x": round(p["x"], 4), "y": round(p["y"], 4), "w": round(p["w"], 4), "h": round(p["h"], 4)})
+        return out
+    pz = [_pz(c) for c in L["cards"]]
     out = os.path.join(OUT, "lessons", lid); os.makedirs(os.path.join(out, "img"), exist_ok=True)
     data = json.dumps(D, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(out, "data.json"), "w", encoding="utf-8").write(data)
-    if keep is None: json.dump(seal({"text": paras, "img": imgs}, key), open(os.path.join(out, "sealed.json"), "w"))
+    if keep is None: json.dump(seal({"text": paras, "img": imgs, "parts": pz}, key), open(os.path.join(out, "sealed.json"), "w"))
     else: open(os.path.join(out, "sealed.json"), "w").write(keep[lid]["sealed"])
     for n, s in art.items(): open(os.path.join(out, "img", n + ".svg"), "w", encoding="utf-8").write(s)
     # 字型子集：這一課用到的字

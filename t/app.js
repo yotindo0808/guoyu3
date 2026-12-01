@@ -486,7 +486,8 @@ function teacherTools(box, sl, root) {
   mk("全螢幕", "全螢幕（再按一󠇡次離開）", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
   const pb = mk("畫筆", "在卡片上圈畫；換下一󠇢張會自動清掉", () => { pen.set(!pen.on); pb.classList.toggle("on", pen.on); pc.hidden = !pen.on; }, pen.on);
   const pc = el("span", { class: "pcolors" }); pc.hidden = !pen.on;
-  [["#ffd84d", "黃"], ["#ff7a6b", "紅"], ["#ffffff", "白"]].forEach(([c, n]) => { const b = el("button", { type: "button", class: "pc", title: n + "色", style: `background:${c}` }); b.onclick = () => { pen.color = c; }; pc.append(b); });
+  /* 畫筆顏色：黑、紅、綠、藍寫在白色字卡上；黃、白畫在深色底上 */
+  [["#1b1b1b", "黑"], ["#e53935", "紅"], ["#1e9e4a", "綠"], ["#1e6fd9", "藍"], ["#ffd84d", "黃"], ["#ffffff", "白"]].forEach(([c, n]) => { const b = el("button", { type: "button", class: "pc" + (pen.color === c ? " on" : ""), title: n + "色", "aria-label": n + "色", style: `background:${c}` }); b.onclick = () => { pen.color = c; pc.querySelectorAll(".pc").forEach(x => x.classList.toggle("on", x === b)); }; pc.append(b); });
   const clr = el("button", { type: "button", class: "pc x", title: "擦掉" }, "✕"); clr.onclick = () => pen.clear(); pc.append(clr); box.append(pc);
   const canVeil = !!sl.querySelector(".opts .opt, .pickwrap .ab, .pickwrap .yn, .czpool .czchip");
   const vb = mk("遮住選項", "先把選項遮起來，讓學生自己想答案；再按「翻開一󠇡個󠇡」或空󠇡白鍵，一󠇡個󠇡一󠇡個󠇡打開", () => { VEIL.on = !VEIL.on; store("veil", VEIL.on ? "1" : "0"); vb.classList.toggle("on", VEIL.on); if (VEIL.on) { sl.veiled = false; applyVeil(sl); } else sl.querySelectorAll(".veil").forEach(x => x.classList.remove("veil")); nx.hidden = !VEIL.on; }, VEIL.on);
@@ -1769,15 +1770,10 @@ const VIEWS = {
         const rb = el("div", { class: "radb" }); const rbtn = el("button", { type: "button", "aria-label": "部首框，按一󠇡下顯示部首" }); rbtn.onclick = () => rbtn.textContent = rbtn.textContent ? "" : c.radb; rb.append(rbtn, "部");
         left.append(rb, sayBtn(() => c.c, "唸這個󠇡字"));
         if (must.has(c.c)) left.append(el("div", { class: "mustnote" }, "★"));
-        // ② 部件拆解
+        // ② 拼部件：右邊先只有大字框，打亂的部件照筆順拖進去
         const right = el("div", { class: "cteach" });
-        const bjRow = el("div", { class: "bjrow" });
-        const bjBtn = el("button", { type: "button", class: "btn stepbtn", "aria-label": "拆一󠇢拆" }, "✂️");
-        const bjs = el("div", { class: "bjs", hidden: "" });
-        N.bj.forEach((t, k) => { if (k) bjs.append(el("span", { class: "plus" }, "＋")); const r = t.includes("*"); bjs.append(el("span", { class: "bj nozy" + (r ? " rad" : "") }, t.replace("*", ""))); });
-        bjBtn.onclick = () => { bjs.hidden = !bjs.hidden; };
-        bjRow.append(bjBtn, bjs);
-        // ③ 造詞網：詞語和圖直接排成一󠇢張張卡片（課文詞先翻開）
+        const pzv = pzBox(c, N);
+        // ③ 造詞：詞和圖排成卡片（課文詞先翻開），按「📚 造詞」換過來
         const net = el("div", { class: "znet zlist" });
         [...N.f, ...N.b].forEach(x => {
           const card = el("button", { type: "button", class: "zcard" + (x.k ? " kw open" : "") + (x.n ? " chk" : ""), "aria-label": x.k ? x.w : "翻開詞語" });
@@ -1788,31 +1784,27 @@ const VIEWS = {
         });
         const flipAll = el("button", { type: "button", class: "btn stepbtn", "aria-label": "全部翻開" }, "👀");
         flipAll.onclick = () => net.querySelectorAll(".zcard").forEach(x => x.classList.add("open"));
-        // ④ 還能造什麼詞
-        const mine = el("div", { class: "zmine" });
-        const inp = el("input", { type: "text", class: "zin", "aria-label": "學生說的詞", maxlength: "6" });
-        const add = el("button", { type: "button", class: "btn", "aria-label": "加到造詞網" }, "➕");
-        const doAdd = () => { const w = inp.value.trim(); if (!w) return; if (!w.includes(c.c)) { inp.select(); return; }
-          const card = el("button", { type: "button", class: "zcard open mine" }); card.append(el("span", { class: "zh" }, "💡"), el("span", { class: "zw" }, w)); card.onclick = () => { if (HAS_TTS) { stopSpeak(); speak(w); } };
-          net.append(card); inp.value = ""; };
-        add.onclick = doAdd; inp.addEventListener("keydown", e => { if (e.key === "Enter") doAdd(); });
-        mine.append(el("span", { class: "zq" }, "💬"), inp, add);
-        right.append(bjRow, el("div", { class: "znetwrap" }, ""), mine);
-        right.querySelector(".znetwrap").append(net, flipAll);
+        const wv = el("div", { class: "znetwrap", hidden: "" }); wv.append(net, flipAll);
+        const tPz = el("button", { type: "button", class: "btn ctab on" }, "🧩 拼部件"), tW = el("button", { type: "button", class: "btn ctab" }, "📚 造詞");
+        const showW = w => { pzv.hidden = w; wv.hidden = !w; tPz.classList.toggle("on", !w); tW.classList.toggle("on", w); requestAnimationFrame(() => { if (!w) pzv.relay(); shrink(); }); };
+        tPz.onclick = () => showW(false); tW.onclick = () => showW(true);
+        right.append(el("div", { class: "ctabs" }, ""), pzv, wv); right.firstChild.append(tPz, tW);
         const g = el("div", { class: "cslide teach" }); g.append(left, right);
         /* 這一󠇡頁不󠇡自動縮放：字級改由畫面大小決定（見 app.css），大螢幕才不󠇡會把卡片撐破 */
         const sl = slide("", g); sl.dataset.nofit = "1";
         /* 詞比較多、或開了「放大」時，放不󠇡下就把這一󠇡頁的字一󠇢點一󠇢點縮小，直到不󠇡用捲動 */
         const shrink = () => { if (!g.isConnected || !sl.offsetParent) return; g.style.fontSize = ""; let fs = parseFloat(getComputedStyle(g).fontSize);
           const over = () => sl.scrollHeight > sl.clientHeight + 1 || [...g.querySelectorAll(".zcard, .cimg")].some(x => x.scrollWidth > x.clientWidth + 1);
-          while (over() && fs > 13) { fs -= 1; g.style.fontSize = fs + "px"; } };
-        sl.onshow = () => requestAnimationFrame(shrink);
+          while (over() && fs > 13) { fs -= 1; g.style.fontSize = fs + "px"; }
+          /* 拼部件的字框照剩下的空間重󠇡新排 */
+          if (!pzv.hidden) pzv.relay(); };
+        sl.onshow = () => requestAnimationFrame(() => { pzv.relay(); shrink(); });
         g.addEventListener("click", () => setTimeout(shrink, 30));
-        addEventListener("resize", () => requestAnimationFrame(shrink));
+        addEventListener("resize", () => requestAnimationFrame(() => { pzv.relay(); shrink(); }));
         new MutationObserver(() => requestAnimationFrame(shrink)).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
         return sl;
       });
-      return deck([{ name: "生字", hint: "看圖認字 → ✂️ 拆一󠇢拆 → 翻開造詞網 → 💬 還能造什麼詞？", slides, dotChars: L.cards.map(c => c.c) }]);
+      return deck([{ name: "生字", hint: "看圖認字 → 🧩 拼部件（照筆順拖進字框）→ 📚 造詞", slides, dotChars: L.cards.map(c => c.c) }]);
     }
     if (T === "base") {
       const ms = L.cards.filter(c => must.has(c.c)); const rest = L.cards.filter(c => !must.has(c.c));
@@ -1978,6 +1970,83 @@ const VIEWS = {
     return deck([...secs, { name: "完成", slides: [finishSlide()] }], { submit: true });
   },
 };
+
+/* ── 拼部件（投影上課）：彩色生字依顏色切成的部件打亂放在字框旁，照寫字的先後拖進字框 ──
+   部件順序就是老師配色的順序（粉紅 → 藍 → 綠 → 黃 → 橘）；順序不󠇡對的部件拖到位置也會彈回去。
+   部件圖和彩色生字一󠇢起加密，課文解鎖後才有；沒解鎖時只顯示部件名稱。 */
+function pzBox(c, N) {
+  const box = el("div", { class: "pz" });
+  const names = (N.bj || []).map(t => t.replace("*", ""));
+  const P = c.parts || [];
+  const COL = ["粉紅色", "藍色", "綠色", "黃色", "橘色", "紫色", "紅色"];
+  const msg = el("div", { class: "pzmsg", "aria-live": "polite" });
+  const bar = el("div", { class: "pzbar" });
+  const stage = el("div", { class: "pzstage" });
+  box.append(bar, stage); box.relay = () => {};
+  if (!P.length) {
+    const bjs = el("div", { class: "bjs" });
+    (N.bj || []).forEach((t, k) => { if (k) bjs.append(el("span", { class: "plus" }, "＋")); bjs.append(el("span", { class: "bj nozy" + (t.includes("*") ? " rad" : "") }, t.replace("*", ""))); });
+    stage.classList.add("locked");
+    stage.append(el("span", { class: "cglyph nozy pzbig" }, c.c), bjs, el("button", { type: "button", class: "btn unlockbtn cunlock" }, "🔒 解鎖課文，就能拖拉部件拼字"));
+    return box;
+  }
+  const mix = el("button", { type: "button", class: "btn" }, "🔀 重󠇡新打亂"), ans = el("button", { type: "button", class: "btn" }, "👀 看答案");
+  bar.append(mix, ans, msg);
+  const frame = el("div", { class: "pzframe" }); stage.append(frame);
+  let next = 0, S = 300, FX = 0, FY = 0, order = [], timer = null;
+  const pcs = P.map((p, k) => {
+    const d = el("div", { class: "pzp", role: "img", "aria-label": `部件${names[k] ? "「" + names[k] + "」" : k + 1}` });
+    d.append(el("img", { src: p.u, alt: "", draggable: "false" }), el("span", { class: "pzno" }, "①②③④⑤⑥⑦⑧"[k] || String(k + 1)));
+    stage.append(d); return { d, p, k, placed: false, home: [0, 0], ts: 1 };
+  });
+  const say = (t, cls) => { msg.className = "pzmsg " + (cls || ""); msg.textContent = t; };
+  const who = k => `${names[k] ? "「" + names[k] + "」" : "第 " + (k + 1) + " 塊"}（${COL[k] || ""}）`;
+  const put = (o, x, y, sc) => { o.d.style.left = x + "px"; o.d.style.top = y + "px"; o.d.style.transform = `scale(${sc})`; };
+  const shuffle = () => { order = pcs.map(o => o.k); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    if (order.length > 1 && order.every((k, i) => k === i)) order.reverse(); };
+  /* 版面：字框放左邊（照剩下的高度決定大小），部件排在右邊的盤子裡，放不󠇡下就縮小 */
+  const relay = () => {
+    if (!stage.isConnected || !stage.offsetParent) return;
+    const W = stage.clientWidth, H = stage.clientHeight; if (W < 50 || H < 50) return;
+    S = Math.floor(Math.min(H - 8, W * .56)); FX = 4; FY = Math.max(0, Math.floor((H - S) / 2));
+    frame.style.width = frame.style.height = S + "px"; frame.style.left = FX + "px"; frame.style.top = FY + "px";
+    pcs.forEach(o => { o.d.style.width = o.p.w * S + "px"; o.d.style.height = o.p.h * S + "px"; });
+    const tx0 = FX + S + 24, tw = W - tx0 - 4, gap = 14;
+    const rest = order.map(k => pcs[k]).filter(o => !o.placed);
+    let sc = 1;
+    for (; sc > .3; sc -= .05) { let x = 0, y = 0, rh = 0, ok = true;
+      for (const o of rest) { const w = o.p.w * S * sc, h = o.p.h * S * sc; if (x && x + w > tw) { x = 0; y += rh + gap; rh = 0; } if (w > tw) { ok = false; break; } x += w + gap; rh = Math.max(rh, h); }
+      if (ok && y + rh <= H - 4) break; }
+    let x = 0, y = 0, rh = 0;
+    for (const o of rest) { const w = o.p.w * S * sc, h = o.p.h * S * sc; if (x && x + w > tw) { x = 0; y += rh + gap; rh = 0; } o.home = [tx0 + x, 4 + y]; o.ts = sc; put(o, tx0 + x, 4 + y, sc); x += w + gap; rh = Math.max(rh, h); }
+    pcs.filter(o => o.placed).forEach(o => put(o, FX + o.p.x * S, FY + o.p.y * S, 1));
+  };
+  box.relay = relay;
+  const place = o => { o.placed = true; o.d.classList.add("placed"); put(o, FX + o.p.x * S, FY + o.p.y * S, 1); next++;
+    if (next >= pcs.length) { say(`完成了！「${c.c}」是照 ${names.filter(Boolean).join(" → ") || "顏色順序"} 的順序寫的。`, "ok"); frame.classList.add("done"); if (HAS_TTS) { stopSpeak(); speak(c.c); } }
+    else say(`✅ 對了！下一󠇡個󠇡要放 ${who(next)}`, "ok"); };
+  const reset = () => { clearTimeout(timer); next = 0; frame.classList.remove("done"); pcs.forEach(o => { o.placed = false; o.d.classList.remove("placed"); }); shuffle(); relay(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`); };
+  mix.onclick = reset;
+  ans.onclick = () => { clearTimeout(timer); const step = () => { const o = pcs[next]; if (!o) return; place(o); timer = setTimeout(step, 900); }; step(); };
+  /* 拖拉：拖的時候恢復原本大小；放到正確位置附近才吸附 */
+  pcs.forEach(o => {
+    let off = null;
+    o.d.addEventListener("pointerdown", e => { if (o.placed) return; e.preventDefault(); o.d.setPointerCapture(e.pointerId); const r = stage.getBoundingClientRect();
+      const left = parseFloat(o.d.style.left), top = parseFloat(o.d.style.top);
+      off = [e.clientX - r.left - left, e.clientY - r.top - top]; off = [off[0] / o.ts, off[1] / o.ts];
+      o.d.classList.add("drag"); put(o, e.clientX - r.left - off[0], e.clientY - r.top - off[1], 1); });
+    o.d.addEventListener("pointermove", e => { if (!off) return; const r = stage.getBoundingClientRect(); put(o, e.clientX - r.left - off[0], e.clientY - r.top - off[1], 1); });
+    const up = () => { if (!off) return; off = null; o.d.classList.remove("drag");
+      const tx = FX + o.p.x * S, ty = FY + o.p.y * S, cx = parseFloat(o.d.style.left), cy = parseFloat(o.d.style.top);
+      const near = Math.hypot(cx - tx, cy - ty) < S * .14;
+      if (near && o.k === next) return place(o);
+      if (near) say(`還沒輪到它！要先放 ${who(next)}`, "no"); else if (o.k !== next) say(`先放 ${who(next)}`, "no"); else say(`再靠近它在字裡的位置一󠇢點`, "no");
+      o.d.classList.add("back"); put(o, o.home[0], o.home[1], o.ts); setTimeout(() => o.d.classList.remove("back"), 260); };
+    o.d.addEventListener("pointerup", up); o.d.addEventListener("pointercancel", up);
+  });
+  shuffle(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`);
+  return box;
+}
 
 /* 部首歸類：按出有這個󠇡部首的字 */
 function radSortSlide(R) {
@@ -3241,7 +3310,7 @@ async function openLesson(id, key) {
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(S.i) }, key, ub(S.c));
   const data = JSON.parse(new TextDecoder().decode(pt));
   if (!PLACEHOLDER[id]) PLACEHOLDER[id] = { text: (L0.text || []).slice(), img: (L0.cards || []).map(c => c.img || "") };
-  L0.text = data.text; (L0.cards || []).forEach((c, k) => { if (data.img[k]) c.img = data.img[k]; }); L0._open = true;
+  L0.text = data.text; (L0.cards || []).forEach((c, k) => { if (data.img[k]) c.img = data.img[k]; c.parts = (data.parts || [])[k] || null; }); L0._open = true;
 }
 /* 課次載入後：這個分頁已解鎖就順便打開 */
 onLessonLoaded = async id => { if (KEY) { try { await openLesson(id, KEY); } catch (e) {} } };
@@ -3253,7 +3322,7 @@ async function openWithKey(key) {
   if (page() === "lesson") render();
 }
 function relock() {
-  Object.keys(PLACEHOLDER).forEach(id => { const L0 = LESSONS[id]; if (!L0) return; L0.text = PLACEHOLDER[id].text.slice(); (L0.cards || []).forEach((c, k) => c.img = PLACEHOLDER[id].img[k]); L0._open = false; });
+  Object.keys(PLACEHOLDER).forEach(id => { const L0 = LESSONS[id]; if (!L0) return; L0.text = PLACEHOLDER[id].text.slice(); (L0.cards || []).forEach((c, k) => { c.img = PLACEHOLDER[id].img[k]; c.parts = null; }); L0._open = false; });
   UNLOCKED = false; KEY = null; try { sessionStorage.removeItem("kwkey4"); } catch (e) {}
   paintLockBtn(); if (page() === "lesson") render();
 }

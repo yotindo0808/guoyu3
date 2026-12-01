@@ -485,7 +485,8 @@ function teacherTools(box, sl, root) {
   mk("全螢幕", "全螢幕（再按一次離開）", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
   const pb = mk("畫筆", "在卡片上圈畫；換下一張會自動清掉", () => { pen.set(!pen.on); pb.classList.toggle("on", pen.on); pc.hidden = !pen.on; }, pen.on);
   const pc = el("span", { class: "pcolors" }); pc.hidden = !pen.on;
-  [["#ffd84d", "黃"], ["#ff7a6b", "紅"], ["#ffffff", "白"]].forEach(([c, n]) => { const b = el("button", { type: "button", class: "pc", title: n + "色", style: `background:${c}` }); b.onclick = () => { pen.color = c; }; pc.append(b); });
+  /* 畫筆顏色：黑、紅、綠、藍寫在白色字卡上；黃、白畫在深色底上 */
+  [["#1b1b1b", "黑"], ["#e53935", "紅"], ["#1e9e4a", "綠"], ["#1e6fd9", "藍"], ["#ffd84d", "黃"], ["#ffffff", "白"]].forEach(([c, n]) => { const b = el("button", { type: "button", class: "pc" + (pen.color === c ? " on" : ""), title: n + "色", "aria-label": n + "色", style: `background:${c}` }); b.onclick = () => { pen.color = c; pc.querySelectorAll(".pc").forEach(x => x.classList.toggle("on", x === b)); }; pc.append(b); });
   const clr = el("button", { type: "button", class: "pc x", title: "擦掉" }, "✕"); clr.onclick = () => pen.clear(); pc.append(clr); box.append(pc);
   const canVeil = !!sl.querySelector(".opts .opt, .pickwrap .ab, .pickwrap .yn, .czpool .czchip");
   const vb = mk("遮住選項", "先把選項遮起來，讓學生自己想答案；再按「翻開一個」或空白鍵，一個一個打開", () => { VEIL.on = !VEIL.on; store("veil", VEIL.on ? "1" : "0"); vb.classList.toggle("on", VEIL.on); if (VEIL.on) { sl.veiled = false; applyVeil(sl); } else sl.querySelectorAll(".veil").forEach(x => x.classList.remove("veil")); nx.hidden = !VEIL.on; }, VEIL.on);
