@@ -1764,6 +1764,8 @@ const VIEWS = {
         const left = el("div", { class: "cimg" });
         if (L.cpic && L.cpic[c.c]) left.insertAdjacentHTML("beforeend", `<div class="cpic">${pic(L.cpic[c.c], "")}</div>`);
         const r1 = el("div", { class: "row" }); r1.append(c.img ? el("img", { src: c.img, alt: c.c + "（彩色部件）" }) : el("span", { class: "cglyph nozy" }, c.c), zyBox(c.cz)); left.append(r1);
+        /* 彩色生字圖加密，課文解鎖後才看得󠇡到；還沒解鎖時給老師一󠇡個󠇡解鎖按鈕 */
+        if (!c.img) left.append(el("button", { type: "button", class: "btn unlockbtn cunlock" }, "🔒 解鎖課文，顯示彩色生字"));
         const rb = el("div", { class: "radb" }); const rbtn = el("button", { type: "button", "aria-label": "部首框，按一󠇡下顯示部首" }); rbtn.onclick = () => rbtn.textContent = rbtn.textContent ? "" : c.radb; rb.append(rbtn, "部");
         left.append(rb, sayBtn(() => c.c, "唸這個󠇡字"));
         if (must.has(c.c)) left.append(el("div", { class: "mustnote" }, "★"));
@@ -1775,25 +1777,15 @@ const VIEWS = {
         N.bj.forEach((t, k) => { if (k) bjs.append(el("span", { class: "plus" }, "＋")); const r = t.includes("*"); bjs.append(el("span", { class: "bj nozy" + (r ? " rad" : "") }, t.replace("*", ""))); });
         bjBtn.onclick = () => { bjs.hidden = !bjs.hidden; };
         bjRow.append(bjBtn, bjs);
-        // ③ 造詞網
-        const net = el("div", { class: "znet" });
-        const col = (list, side) => {
-          const d = el("div", { class: "zcol " + side });
-          d.append(el("div", { class: "zhead nozy" }, side === "f" ? `${c.c}＿` : `＿${c.c}`));
-          if (!list.length) d.append(el("div", { class: "zempty" }, "—"));
-          list.forEach(x => {
-            const card = el("button", { type: "button", class: "zcard" + (x.k ? " kw open" : "") + (x.n ? " chk" : ""), "aria-label": x.k ? x.w : "翻開詞語" });
-            const hint = el("span", { class: "zh" }); if (x.pic) hint.innerHTML = pic(x.pic, ""); else hint.textContent = x.e || "";
-            const word = el("span", { class: "zw" }, x.w);
-            card.append(hint, el("span", { class: "zx" }, "？"), word);
-            card.onclick = () => { card.classList.add("open"); if (HAS_TTS) { stopSpeak(); speak(plainText(x.w)); } };
-            d.append(card);
-          });
-          return d;
-        };
-        const mid = el("div", { class: "zmid nozy" }, c.c);
-        const fcol = col(N.f, "f"), bcol = col(N.b, "b");
-        net.append(fcol, mid, bcol);
+        // ③ 造詞網：詞語和圖直接排成一󠇢張張卡片（課文詞先翻開）
+        const net = el("div", { class: "znet zlist" });
+        [...N.f, ...N.b].forEach(x => {
+          const card = el("button", { type: "button", class: "zcard" + (x.k ? " kw open" : "") + (x.n ? " chk" : ""), "aria-label": x.k ? x.w : "翻開詞語" });
+          const hint = el("span", { class: "zh" }); if (x.pic) hint.innerHTML = pic(x.pic, ""); else hint.textContent = x.e || "";
+          card.append(hint, el("span", { class: "zx" }, "？"), el("span", { class: "zw" }, x.w));
+          card.onclick = () => { card.classList.add("open"); if (HAS_TTS) { stopSpeak(); speak(plainText(x.w)); } };
+          net.append(card);
+        });
         const flipAll = el("button", { type: "button", class: "btn stepbtn", "aria-label": "全部翻開" }, "👀");
         flipAll.onclick = () => net.querySelectorAll(".zcard").forEach(x => x.classList.add("open"));
         // ④ 還能造什麼詞
@@ -1802,7 +1794,7 @@ const VIEWS = {
         const add = el("button", { type: "button", class: "btn", "aria-label": "加到造詞網" }, "➕");
         const doAdd = () => { const w = inp.value.trim(); if (!w) return; if (!w.includes(c.c)) { inp.select(); return; }
           const card = el("button", { type: "button", class: "zcard open mine" }); card.append(el("span", { class: "zh" }, "💡"), el("span", { class: "zw" }, w)); card.onclick = () => { if (HAS_TTS) { stopSpeak(); speak(w); } };
-          (w.startsWith(c.c) ? fcol : bcol).append(card); inp.value = ""; };
+          net.append(card); inp.value = ""; };
         add.onclick = doAdd; inp.addEventListener("keydown", e => { if (e.key === "Enter") doAdd(); });
         mine.append(el("span", { class: "zq" }, "💬"), inp, add);
         right.append(bjRow, el("div", { class: "znetwrap" }, ""), mine);
