@@ -537,12 +537,20 @@ const VIEWS = {
           const card = el("button", { type: "button", class: "zcard" + (x.k ? " kw open" : "") + (x.n ? " chk" : ""), "aria-label": x.k ? x.w : "翻開詞語" });
           const hint = el("span", { class: "zh" }); if (x.pic) hint.innerHTML = pic(x.pic, ""); else hint.textContent = x.e || "";
           card.append(hint, el("span", { class: "zx" }, "？"), el("span", { class: "zw" }, x.w));
-          card.onclick = () => { card.classList.add("open"); if (HAS_TTS) { stopSpeak(); speak(plainText(x.w)); } };
+          card.onclick = () => { card.classList.add("open"); net.querySelectorAll(".zcard").forEach(k => k.classList.toggle("cur", k === card)); showSent(x); if (HAS_TTS) { stopSpeak(); speak(plainText(x.w)); } };
           net.append(card);
         });
+        /* 點詞語卡，下方出現這個詞的例句（詞語標色），可以按 🔊 唸整句 */
+        const sentBox = el("div", { class: "zsent", "aria-live": "polite" }, '<span class="zsph">點一個詞語，這裡會出現例句。</span>');
+        const showSent = x => {
+          if (!x.s) { sentBox.innerHTML = '<span class="zsph">這個詞還沒有例句。</span>'; return; }
+          sentBox.innerHTML = ""; const t = el("span", { class: "zst" }, hlWord(x.s, x.w));
+          const sp = el("button", { type: "button", class: "btn zsay", "aria-label": "唸例句" }, "🔊"); sp.onclick = () => { if (HAS_TTS) { stopSpeak(); speak(plainText(x.s)); } };
+          sentBox.append(sp, t); requestAnimationFrame(shrink);
+        };
         const flipAll = el("button", { type: "button", class: "btn stepbtn", "aria-label": "全部翻開" }, "👀");
         flipAll.onclick = () => net.querySelectorAll(".zcard").forEach(x => x.classList.add("open"));
-        const wv = el("div", { class: "znetwrap", hidden: "" }); wv.append(net, flipAll);
+        const wv = el("div", { class: "znetwrap", hidden: "" }); const wcol = el("div", { class: "zcol2" }); wcol.append(net, sentBox); wv.append(wcol, flipAll);
         const tPz = el("button", { type: "button", class: "btn ctab on" }, "🧩 拼部件"), tW = el("button", { type: "button", class: "btn ctab" }, "📚 造詞");
         const showW = w => { pzv.hidden = w; wv.hidden = !w; tPz.classList.toggle("on", !w); tW.classList.toggle("on", w); requestAnimationFrame(() => { if (!w) pzv.relay(); shrink(); }); };
         tPz.onclick = () => showW(false); tW.onclick = () => showW(true);
@@ -728,6 +736,17 @@ const VIEWS = {
     return deck([...secs, { name: "完成", slides: [finishSlide()] }], { submit: true });
   },
 };
+
+/* 在例句裡把詞語標色；比對時略過選字符號（多音字的 IVS），標色時保留原字 */
+function hlWord(s, w) {
+  const VS = /[\u{E0100}-\u{E01EF}]/u, cs = [...s], keep = [], plain = [];
+  cs.forEach((ch, i) => { if (!VS.test(ch)) { plain.push(ch); keep.push(i); } });
+  const pw = [...w].filter(ch => !VS.test(ch)).join(""), at = plain.join("").indexOf(pw);
+  if (at < 0) return s;
+  const a = keep[[...plain.join("").slice(0, at)].length], lastPlain = keep[[...plain.join("").slice(0, at)].length + [...pw].length - 1];
+  let b = lastPlain + 1; while (b < cs.length && VS.test(cs[b])) b++;
+  return cs.slice(0, a).join("") + '<b class="kw zskw">' + cs.slice(a, b).join("") + "</b>" + cs.slice(b).join("");
+}
 
 /* ── 拼部件（投影上課）：彩色生字依顏色切成的部件打亂放在字框旁，照寫字的先後拖進字框 ──
    部件順序就是老師配色的順序（粉紅 → 藍 → 綠 → 黃 → 橘）；順序不對的部件拖到位置也會彈回去。
