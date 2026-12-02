@@ -1369,3 +1369,17 @@ html.proj .cslide.teach .cglyph { font-size: 7em; }
 .zsent .zsph { font-family: var(--ui); font-size: 16px; color: var(--muted); }
 .zsent .zsay { flex: none; font-size: 1.1em; }
 .znet.zlist .zcard.cur { outline: 4px solid var(--accent); outline-offset: 2px; }
+/* 學生版拼部件 */
+.slide.pzq { display: flex; flex-direction: column; }
+.slide.pzq > .inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; }
+.slide.pzq .pz { flex: 1; }
+.pzw { font-size: 1.4em; margin-left: .6em; }
+.pzghost { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(1); opacity: .16; pointer-events: none; }
+.pzp.hint { box-shadow: 0 0 0 4px #ffd84d, 0 0 18px 6px rgba(255,216,77,.8) !important; animation: pzglow 1s ease-in-out infinite alternate; }
+@keyframes pzglow { from { filter: brightness(1); } to { filter: brightness(1.15); } }
+.pzspot { position: absolute; border: 3px dashed #e6a400; border-radius: 6px; box-sizing: border-box; pointer-events: none; }
+/* 測驗版的部件先全部變成深灰色，顏色會透露順序；放對了才恢復彩色 */
+.pz.quiz .pzp:not(.placed) img { filter: brightness(0) opacity(.78); }
+html:not(.proj) .pzmsg { font-family: var(--ui); }
+html:not(.proj) .pzmsg.no { color: #c0392b; }
+html:not(.proj) .pzmsg.ok { color: #1e8449; }

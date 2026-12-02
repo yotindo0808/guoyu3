@@ -1,7 +1,7 @@
 
 /* 版面構想：上方一列工具（課次、分頁、模式、注音、字級），下方一次只顯示一張卡片，用按鈕或左右鍵切換，盡量不必上下滑動 */
 /* 全站芫荽體：介面文字另存一份小字型；各課的芫荽體（--lf）與注音芫荽體（--zf）依課次子集，進入哪一課才載入 */
-@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=5d0450ce) format("woff2"); font-display: block; }
+@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=aeddcb34) format("woff2"); font-display: block; }
 :root {
   --bg: #f4f1ea;            /* 米白紙色 */
   --paper: #fffdf8;
@@ -1369,6 +1369,20 @@ html.proj .cslide.teach .cglyph { font-size: 7em; }
 .zsent .zsph { font-family: var(--ui); font-size: 16px; color: var(--muted); }
 .zsent .zsay { flex: none; font-size: 1.1em; }
 .znet.zlist .zcard.cur { outline: 4px solid var(--accent); outline-offset: 2px; }
+/* 學生版拼部件 */
+.slide.pzq { display: flex; flex-direction: column; }
+.slide.pzq > .inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; }
+.slide.pzq .pz { flex: 1; }
+.pzw { font-size: 1.4em; margin-left: .6em; }
+.pzghost { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(1); opacity: .16; pointer-events: none; }
+.pzp.hint { box-shadow: 0 0 0 4px #ffd84d, 0 0 18px 6px rgba(255,216,77,.8) !important; animation: pzglow 1s ease-in-out infinite alternate; }
+@keyframes pzglow { from { filter: brightness(1); } to { filter: brightness(1.15); } }
+.pzspot { position: absolute; border: 3px dashed #e6a400; border-radius: 6px; box-sizing: border-box; pointer-events: none; }
+/* 測驗版的部件先全部變成深灰色，顏色會透露順序；放對了才恢復彩色 */
+.pz.quiz .pzp:not(.placed) img { filter: brightness(0) opacity(.78); }
+html:not(.proj) .pzmsg { font-family: var(--ui); }
+html:not(.proj) .pzmsg.no { color: #c0392b; }
+html:not(.proj) .pzmsg.ok { color: #1e8449; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}

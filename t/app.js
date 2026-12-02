@@ -1829,7 +1829,11 @@ const VIEWS = {
       const g = el("div", { class: "zcgrid" }); const rt = el("div", { class: "zcr" }); rt.append(p); g.append(lf, rt);
       const sl = slide("zcs", g); sl.dataset.nofit = "1"; return sl; });
     const tr = L.cards.map(c => traceSlide(c, el("div", { class: "mhead" }, '<span class="mstep">寫寫看</span>')));
-    return deck([{ group: "生字", name: "寫寫看", hint: "看左邊的彩色生字，在格子󠇡裡寫一󠇡次。", slides: tr }, { name: "生字練習", hint: "每個󠇡生字要完成三件事：寫國字、拼注音、選部首。", slides: ps }, { name: "自己造詞", slides: zc }, { name: "完成", slides: [finishSlide()] }], { submit: true });
+    /* 拼部件測驗：照筆順把部件拖進字框 */
+    const pzs = L.cards.map(c => { const N = (L.net || {})[c.c] || { bj: [] }; const pz = pzBox(c, N, { quiz: true });
+      const sl = slide("pzq", el("div", { class: "mhead" }, `<span class="mstep">拼部件</span><span class="pzw">${c.word ? c.word.replace(c.c, `<b class="kw">${c.c}</b>`) : c.c}</span>`), pz); sl.dataset.nofit = "1";
+      sl.onshow = () => requestAnimationFrame(pz.relay); addEventListener("resize", () => requestAnimationFrame(pz.relay)); return sl; });
+    return deck([{ group: "生字", name: "寫寫看", hint: "看左邊的彩色生字，在格子󠇡裡寫一󠇡次。", slides: tr }, { name: "拼部件", hint: "照寫字的先後，把部件拖進字框。不󠇡會的時候按「💡 提示」。", slides: pzs }, { name: "生字練習", hint: "每個󠇡生字要完成三件事：寫國字、拼注音、選部首。", slides: ps }, { name: "自己造詞", slides: zc }, { name: "完成", slides: [finishSlide()] }], { submit: true });
   },
 
   words() {
@@ -1993,8 +1997,11 @@ function hlWord(s, w) {
 /* ── 拼部件（投影上課）：彩色生字依顏色切成的部件打亂放在字框旁，照寫字的先後拖進字框 ──
    部件順序就是老師配色的順序（粉紅 → 藍 → 綠 → 黃 → 橘）；順序不󠇡對的部件拖到位置也會彈回去。
    部件圖和彩色生字一󠇢起加密，課文解鎖後才有；沒解鎖時只顯示部件名稱。 */
-function pzBox(c, N) {
-  const box = el("div", { class: "pz" });
+function pzBox(c, N, o = {}) {
+  /* o.quiz：學生測驗版，沒有「看答案」，改成「提示」；拼錯或用提示就不󠇡算第一次答對 */
+  const quiz = !!o.quiz, qi = quiz ? qid(`拼部件：${c.c}`) : null; let logged = false;
+  const miss = why => { if (quiz && !logged && !proj()) { logged = true; logAns(qi, false, why); } };
+  const box = el("div", { class: "pz" + (o.quiz ? " quiz" : "") });
   const names = (N.bj || []).map(t => t.replace("*", ""));
   const P = c.parts || [];
   const COL = ["粉紅色", "藍色", "綠色", "黃色", "橘色", "紫色", "紅色"];
@@ -2006,12 +2013,14 @@ function pzBox(c, N) {
     const bjs = el("div", { class: "bjs" });
     (N.bj || []).forEach((t, k) => { if (k) bjs.append(el("span", { class: "plus" }, "＋")); bjs.append(el("span", { class: "bj nozy" + (t.includes("*") ? " rad" : "") }, t.replace("*", ""))); });
     stage.classList.add("locked");
-    stage.append(el("span", { class: "cglyph nozy pzbig" }, c.c), bjs, el("button", { type: "button", class: "btn unlockbtn cunlock" }, "🔒 解鎖課文，就能拖拉部件拼字"));
+    stage.append(el("span", { class: "cglyph nozy pzbig" }, c.c), bjs, el("button", { type: "button", class: "btn unlockbtn cunlock" }, quiz ? "🔒 請老師解鎖課文，才能拼部件" : "🔒 解鎖課文，就能拖拉部件拼字"));
     return box;
   }
-  const mix = el("button", { type: "button", class: "btn" }, "🔀 重󠇡新打亂"), ans = el("button", { type: "button", class: "btn" }, "👀 看答案");
-  bar.append(mix, ans, msg);
+  const mix = el("button", { type: "button", class: "btn" }, "🔀 重󠇡新打亂"), ans = el("button", { type: "button", class: "btn" }, quiz ? "💡 提示" : "👀 看答案");
+  bar.append(...(quiz ? [ans, msg] : [mix, ans, msg]));
   const frame = el("div", { class: "pzframe" }); stage.append(frame);
+  /* 測驗版：字框裡放淡淡的灰色字當位置參考，考的是先後順序 */
+  if (quiz && c.img) frame.append(el("img", { class: "pzghost", src: c.img, alt: "" }));
   let next = 0, S = 300, FX = 0, FY = 0, order = [], timer = null;
   const pcs = P.map((p, k) => {
     const d = el("div", { class: "pzp", role: "img", "aria-label": `部件${names[k] ? "「" + names[k] + "」" : k + 1}` });
@@ -2042,11 +2051,21 @@ function pzBox(c, N) {
   };
   box.relay = relay;
   const place = o => { o.placed = true; o.d.classList.add("placed"); put(o, FX + o.p.x * S, FY + o.p.y * S, 1); next++;
-    if (next >= pcs.length) { say(`完成了！「${c.c}」是照 ${names.filter(Boolean).join(" → ") || "顏色順序"} 的順序寫的。`, "ok"); frame.classList.add("done"); if (HAS_TTS) { stopSpeak(); speak(c.c); } }
-    else say(`✅ 對了！下一󠇡個󠇡要放 ${who(next)}`, "ok"); };
+    pcs.forEach(x => x.d.classList.remove("hint")); frame.querySelectorAll(".pzspot").forEach(x => x.remove());
+    if (next >= pcs.length) { say(`完成了！「${c.c}」是照 ${names.filter(Boolean).join(" → ") || "顏色順序"} 的順序寫的。`, "ok"); frame.classList.add("done"); if (HAS_TTS) { stopSpeak(); speak(c.c); }
+      if (quiz && !proj()) { if (!logged) logAns(qi, true, "照順序拼完"); else logText(qid(`拼部件：${c.c}（完成）`), "拼完了"); logged = true; } }
+    else say(quiz ? "✅ 對了！下一󠇡個󠇡要放哪一󠇡個󠇡？" : `✅ 對了！下一󠇡個󠇡要放 ${who(next)}`, "ok"); };
   const reset = () => { clearTimeout(timer); next = 0; frame.classList.remove("done"); pcs.forEach(o => { o.placed = false; o.d.classList.remove("placed"); }); shuffle(); relay(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`); };
   mix.onclick = reset;
-  ans.onclick = () => { clearTimeout(timer); const step = () => { const o = pcs[next]; if (!o) return; place(o); timer = setTimeout(step, 900); }; step(); };
+  let hintLv = 0;
+  ans.onclick = () => {
+    if (quiz) { /* 提示：第一次讓下一󠇡個󠇡部件發亮，第二次再標出它在字框裡的位置 */
+      const o = pcs[next]; if (!o) return; miss("用了提示"); if (typeof logHint === "function" && !proj()) logHint(qi);
+      o.d.classList.add("hint"); say(o.d.dataset.hinted ? "發亮的部件要先放，虛線框是它的位置" : "發亮的部件要先放", "no");
+      if (frame.querySelector(".pzspot")) return;
+      if (o.d.dataset.hinted) { const sp = el("div", { class: "pzspot" }); sp.style.left = o.p.x * 100 + "%"; sp.style.top = o.p.y * 100 + "%"; sp.style.width = o.p.w * 100 + "%"; sp.style.height = o.p.h * 100 + "%"; frame.append(sp); }
+      o.d.dataset.hinted = "1"; return; }
+    clearTimeout(timer); const step = () => { const o = pcs[next]; if (!o) return; place(o); timer = setTimeout(step, 900); }; step(); };
   /* 拖拉：拖的時候恢復原本大小；放到正確位置附近才吸附 */
   pcs.forEach(o => {
     let off = null;
@@ -2059,11 +2078,13 @@ function pzBox(c, N) {
       const tx = FX + o.p.x * S, ty = FY + o.p.y * S, cx = parseFloat(o.d.style.left), cy = parseFloat(o.d.style.top);
       const near = Math.hypot(cx - tx, cy - ty) < S * .14;
       if (near && o.k === next) return place(o);
-      if (near) say(`還沒輪到它！要先放 ${who(next)}`, "no"); else if (o.k !== next) say(`先放 ${who(next)}`, "no"); else say(`再靠近它在字裡的位置一󠇢點`, "no");
+      const inFrame = cx + o.p.w * S / 2 > FX && cx + o.p.w * S / 2 < FX + S && cy + o.p.h * S / 2 > FY && cy + o.p.h * S / 2 < FY + S;
+      if (quiz) { if (inFrame || near) { miss(near ? "順序不󠇡對" : "位置不󠇡對"); say(near ? "順序不󠇡對喔！想一󠇢想，寫這個󠇡字要先寫哪一󠇡部分？" : "位置不󠇡對，看看淡淡的字，它在哪裡？", "no"); } }
+      else if (near) say(`還沒輪到它！要先放 ${who(next)}`, "no"); else if (o.k !== next) say(`先放 ${who(next)}`, "no"); else say(`再靠近它在字裡的位置一󠇢點`, "no");
       o.d.classList.add("back"); put(o, o.home[0], o.home[1], o.ts); setTimeout(() => o.d.classList.remove("back"), 260); };
     o.d.addEventListener("pointerup", up); o.d.addEventListener("pointercancel", up);
   });
-  shuffle(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`);
+  shuffle(); say(quiz ? "照寫字的順序，把部件拖到字框裡正確的位置。" : `照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`);
   return box;
 }
 
