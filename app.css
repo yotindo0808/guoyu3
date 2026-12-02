@@ -1,7 +1,7 @@
 
 /* 版面構想：上方一列工具（課次、分頁、模式、注音、字級），下方一次只顯示一張卡片，用按鈕或左右鍵切換，盡量不必上下滑動 */
 /* 全站芫荽體：介面文字另存一份小字型；各課的芫荽體（--lf）與注音芫荽體（--zf）依課次子集，進入哪一課才載入 */
-@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=9aa36ebd) format("woff2"); font-display: block; }
+@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=5d0450ce) format("woff2"); font-display: block; }
 :root {
   --bg: #f4f1ea;            /* 米白紙色 */
   --paper: #fffdf8;
@@ -1301,23 +1301,74 @@ html.proj .hwtable { background: #fff; color: #222; }
 .ladsplit .chip { font-size: 1.05em; padding: .3em .7em; }
 @media (orientation: portrait) { .ladsplit .split { grid-template-columns: 1fr; } .ladsplit .ladpic .pic { max-height: 22vh; width: auto; } }
 .fixs { font-size: 34px; line-height: 1.3; vertical-align: middle; margin: .3em 0 .1em; letter-spacing: .06em; }
-/* 投影上課的生字頁：彩色生字放大；造詞網不分左右，詞和圖直接排成卡片，字放大 */
-.cslide.teach { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); }
-html.proj .cslide.teach .cimg .row img { width: clamp(180px, 19vw, 250px); }
-.cslide.teach .cimg { gap: 8px; }
-html.proj .cslide.teach .cglyph { font-size: 8em; }
-.cslide.teach .cimg .zb { font-size: 2.6em; }
-.cslide.teach .radb { font-size: 1.4em; }
-.cunlock { font-size: 15px; padding: 6px 12px; }
-.znet.zlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-content: start; }
-.znet.zlist .zcard { min-height: 76px; gap: 14px; padding: 4px 14px; }
-.znet.zlist .zcard .zh { font-size: 2.2em; width: 1.5em; }
-.znet.zlist .zcard .zw { font-size: 1.85em; letter-spacing: .06em; white-space: nowrap; }
+/* 投影上課的生字頁：彩色生字放大；造詞網不分左右，詞和圖直接排成卡片。
+   這一頁不自動縮放，字級跟著畫面寬高走，教室大螢幕和平板都放得下 */
+.cslide.teach { font-size: clamp(19px, min(1.75vw, 3.3vh), 40px); grid-template-columns: auto minmax(0, 1fr); gap: 1.4em; }
+html.big .cslide.teach { font-size: clamp(20px, min(1.95vw, 3.7vh), 44px); }
+.cslide.teach .cimg { gap: .35em; }
+html.proj .cslide.teach .cimg .row img { width: min(20vw, 36vh); max-width: 420px; }
+html.proj .cslide.teach .cglyph { font-size: 7em; }
+.cslide.teach .cimg .zb { font-size: 2.2em; }
+.cslide.teach .radb { font-size: 1.3em; }
+.cunlock { font-size: .7em; padding: .3em .6em; }
+.znet.zlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; align-content: start; }
+.znet.zlist .zcard { min-height: 3.6em; gap: .6em; padding: .2em .7em; }
+.znet.zlist .zcard .zh { font-size: 2em; width: 1.4em; }
+.znet.zlist .zcard .zh .pic { width: 2.6em; height: auto; }
+.znet.zlist .zcard .zw { font-size: 1.75em; letter-spacing: .04em; white-space: nowrap; }
+.znet.zlist .zcard .zx { font-size: 1.7em; }
+.cslide.teach .bjrow { min-height: 2.8em; }
+.cslide.teach .bj { font-size: 1.8em; padding: 0 .45em; }
+.cslide.teach .bjs .plus { font-size: 1.4em; }
+.cslide.teach .stepbtn { font-size: 1.1em; }
+.cslide.teach .zin { font-size: 1.5em; width: 6em; }
+.cslide.teach .zmine .zq { font-size: 1.7em; }
+/* ── 投影上課生字頁：右邊「🧩 拼部件／📚 造詞」 ── */
+.cslide.teach { height: 100%; }
+.cslide.teach .cteach { display: flex; flex-direction: column; gap: .5em; min-height: 0; height: 100%; }
+.ctabs { display: flex; gap: 8px; flex: none; }
+.ctabs .ctab { font-family: var(--ui); font-size: 16px; padding: 6px 14px; }
+.ctabs .ctab.on { background: var(--accent); color: #1f2a28; border-color: var(--accent); font-weight: 700; }
+.pz { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.pz[hidden], .znetwrap[hidden] { display: none; }
+.pzbar { display: flex; align-items: center; gap: 8px; flex: none; font-family: var(--ui); }
+.pzbar .btn { font-size: 15px; padding: 5px 12px; }
+.pzmsg { font-size: 17px; margin-left: 6px; color: var(--muted); }
+.pzmsg.ok { color: #8fe0b0; } .pzmsg.no { color: #ffb4a8; }
+.pzstage { position: relative; flex: 1; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pzstage.locked { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.pzstage .pzbig { font-size: 6em; }
+.pzframe { position: absolute; background: #fff; border: 3px solid #c97a6d; border-radius: 10px; box-sizing: border-box;
+  background-image: linear-gradient(#efc9c2, #efc9c2), linear-gradient(#efc9c2, #efc9c2),
+    linear-gradient(to top right, transparent calc(50% - 1px), #f3dcd7 calc(50% - 1px), #f3dcd7 calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), #f3dcd7 calc(50% - 1px), #f3dcd7 calc(50% + 1px), transparent calc(50% + 1px));
+  background-size: 100% 2px, 2px 100%, 100% 100%, 100% 100%; background-position: center, center, 0 0, 0 0; background-repeat: no-repeat; }
+.pzframe.done { box-shadow: 0 0 0 5px #8fe0b0; }
+.pzp { position: absolute; transform-origin: 0 0; cursor: grab; border-radius: 6px; }
+.pzp img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.pzp:not(.placed) { background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.pzp.drag { cursor: grabbing; z-index: 5; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.pzp.back { transition: left .25s, top .25s, transform .25s; }
+.pzp.placed { cursor: default; background: transparent; box-shadow: none; transition: left .3s, top .3s, transform .3s; z-index: 1; }
+.pzp .pzno { position: absolute; left: -.2em; top: -.9em; font-family: var(--ui); font-size: 18px; color: #c0392b; background: #fff; border-radius: 50%; line-height: 1; display: none; }
+.pzp.placed .pzno { display: block; }
+.pcolors .pc.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* 造詞頁的空間比較大，字再放大 */
+.znet.zlist .zcard { min-height: 4.4em; }
+.znet.zlist .zcard .zh { font-size: 2.4em; }
+.znet.zlist .zcard .zw { font-size: 2.2em; }
 .znet.zlist .zcard .zx { font-size: 2em; }
-.cslide.teach .bj { font-size: 2em; padding: 2px 16px; }
-.cslide.teach .bjs .plus { font-size: 1.6em; }
-.cslide.teach .zin { font-size: 1.7em; width: 7em; }
-.cslide.teach .zmine .zq { font-size: 2em; }
+/* 生字頁撐滿整張卡片，字框才能用到全部高度 */
+.slide:has(.cslide.teach) > .inner { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; width: 100%; }
+.slide:has(.cslide.teach) > .inner > .cslide.teach { flex: 1 1 auto; height: auto; min-height: 0; }
+/* 造詞卡下方的例句 */
+.zcol2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .6em; }
+.zsent { display: flex; align-items: center; gap: .5em; min-height: 3em; padding: .4em .8em; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px dashed var(--line); }
+.zsent .zst { font-size: 1.7em; line-height: 1.6; }
+.zsent .zskw { font-size: 1em; color: var(--accent); font-weight: 700; }
+.zsent .zsph { font-family: var(--ui); font-size: 16px; color: var(--muted); }
+.zsent .zsay { flex: none; font-size: 1.1em; }
+.znet.zlist .zcard.cur { outline: 4px solid var(--accent); outline-offset: 2px; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}
