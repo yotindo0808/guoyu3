@@ -877,7 +877,8 @@ function fitInfo(sl) {
 function fitLo(sl) { if (sl.querySelector(".zkb, canvas")) return .74; /* 有注音鍵盤、寫字格的作答卡維持可整頁看到 */ const b = parseFloat(getComputedStyle(sl).fontSize) || 16; return Math.max(.74, (proj() ? 21 : 19) / b); }
 function fitValue(sl, lo, hi = FIT_HI) {
   const f = fitInfo(sl); if (!f || sl.dataset.nofit) return null; const old = f.inner.style.fontSize; if (lo == null) lo = fitLo(sl);
-  const fits = k => { f.inner.style.fontSize = k + "em"; return f.inner.offsetHeight <= f.avail * .97; };
+  /* 詩歌一行不換行：每一行都要放得下，字才算合適 */
+  const fits = k => { f.inner.style.fontSize = k + "em"; return f.inner.offsetHeight <= f.avail * .97 && ![...f.inner.querySelectorAll(".pline")].some(x => x.scrollWidth > x.clientWidth + 1); };
   let v;
   if (!fits(lo)) v = lo;   /* 放到字級下限還是放不下：用下限字級，讓卡片捲動 */
   else if (fits(hi)) v = hi;

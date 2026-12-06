@@ -644,14 +644,17 @@ const VIEWS = {
     const legend = el("div", { class: "blegend" }); J.blocks.forEach((t, k) => legend.append(el("span", { class: "blk " + COL[k] }, t)));
     const ck = J.ck;
     /* ① 看示範 */
-    const s1 = slide("", kick("① 看示範"), el("div", { class: "stem big-line" }, `${J.demo[0]}，${J.demo[1]}${J.demo[2]}。`), blocks(J.demo), legend.cloneNode(true), sayBtn(`${J.demo[0]}，${J.demo[1]}${J.demo[2]}。`, "唸句子"));
+    /* 句尾標點可自訂（對話句以引號結尾就不再加句號）；示範句也可以整句另外給 */
+    const END = J.end ?? "。", DEMO = J.demoText || `${J.demo[0]}，${J.demo[1]}${J.demo[2]}${END}`;
+    const s1 = slide("", kick("① 看示範"), el("div", { class: "stem big-line" }, DEMO), blocks(J.demo), legend.cloneNode(true), sayBtn(DEMO, "唸句子"));
     /* ② 仿寫：換情況 */
     const ctx2 = {}; const s2t = J.s2.stem; const l2 = fillLine([s2t[0], { ans: "", h: "" }, s2t[2]], [], ctx2, "仿寫（換情況）");
     l2.blanks[0].dataset.ans = ""; l2.blanks[0].textContent = "　　　　";
     const chips2 = el("div", { class: "bank" }); J.s2.opts.forEach(t => { const b = el("button", { type: "button", class: "chip" }, t); b.onclick = () => { l2.blanks[0].textContent = t; l2.blanks[0].classList.add("ok"); if (!proj()) logText(qid2, `${s2t[0]}${t}${s2t[2]}`); s2.classList.add("answered"); l2.parentNode.classList.add("answered"); }; chips2.append(b); });
     const qid2 = qid("② 仿寫：只換情況");
     const st2 = el("div", { class: "stem big-line" }); st2.append(l2);
-    const s2 = slide("", kick("② 仿寫：只換「情況」"), el("div", { class: "hint" }, "選一個情況放進空格，唸唸看。"), blocks(["", J.demo[1], J.demo[2]]), st2, chips2);
+    const SL = J.swapL || ["情況", "做什麼"];
+    const s2 = slide("", kick(`② 仿寫：只換「${SL[0]}」`), el("div", { class: "hint" }, `選一個${SL[0]}放進空格，唸唸看。`), blocks(["", J.demo[1], J.demo[2]]), st2, chips2);
     if (T === "std" && J.ladder) {
       /* 學生練習：看示範之後，每一題都用提示階梯（詞卡排句 → 句框＋詞庫 → 句框 → 自己造句） */
       const jl = (P, k, i, pat) => ladderSlide({ type: "jx", label: `${pat} 第 ${i + 1} 題`, kick: `${pat}　第 ${i + 1} 題`, ref: P.cards.join(""), stem: P.pic ? [el("div", { class: "ladpic" }, pic(P.pic, "看圖說說看")), el("div", { class: "hint", style: "text-align:center" }, "看圖，說說看圖裡有什麼。")] : null,
@@ -659,9 +662,9 @@ const VIEWS = {
           () => openBox(`照著句框，用「${pat}」說或寫一句。`, k.frame3, k.kws, `${pat}${i + 1}：句框`), () => openBox(`用「${pat}」自己造一句。`, "", k.kws, `${pat}${i + 1}：自己造句`)] });
       const bdSec = B => ({ name: B.pat, hint: "看示範 → 想一想 → 看圖練習。需要時按「給我提示」。", slides: (() => {
           /* ① 看示範：課文句子分塊上色（cols 可自訂，預設「哪裡／有／有／還有」） */
-          const C4 = B.cols || ["b1", "b2", "b2", "b3"]; const blk = el("div", { class: "blocks" }); B.demoParts.forEach((t, k) => blk.append(el("span", { class: "blk " + C4[k] }, t))); blk.append(el("span", { class: "blk" }, "。"));
+          const C4 = B.cols || ["b1", "b2", "b2", "b3"]; const blk = el("div", { class: "blocks" }); B.demoParts.forEach((t, k) => blk.append(el("span", { class: "blk " + C4[k] }, t))); if ((B.end ?? "。")) blk.append(el("span", { class: "blk" }, B.end ?? "。"));
           const lg = el("div", { class: "blegend" }); const seen = new Set(); B.blocks.forEach((t, k) => { if (seen.has(C4[k])) return; seen.add(C4[k]); lg.append(el("span", { class: "blk " + C4[k] }, t)); });
-          const b1 = slide("", kick("① 看示範"), el("div", { class: "stem" }, "課文裡的句子："), blk, lg, el("div", { class: "hint big-line" }, B.explain), sayBtn(B.demoParts.join("") + "。", "唸句子"));
+          const b1 = slide("", kick("① 看示範"), el("div", { class: "stem" }, "課文裡的句子："), blk, lg, el("div", { class: "hint big-line" }, B.explain), sayBtn(B.demoParts.join("") + (B.end ?? "。"), "唸句子"));
           /* ② 想一想：哪一句用對了 */
           const c = choiceQ(mk(B.think.q), B.think.opts, B.think.ans, `${B.pat}：想一想`); const b2 = slide("", kick("② 想一想"), sayRow(c), c, refBox(esc(B.think.why))); b2.reveal = c.reveal;
           return [b1, b2, ...B.ladder.map((P, i) => jl(P, { frame3: B.frame3, kws: B.lkws }, i, B.pat))];
@@ -676,7 +679,7 @@ const VIEWS = {
     const slides = [s1, s2, s3];
     if (T !== "base") {
       /* ④ 半開放 */
-      J.s4.forEach((x, i) => { const w = writeBox(`④ 半開放${i + 1}：${x.pre}`); w.querySelector("textarea").value = x.pre; const s = slide("", kick("④ 補完句子"), el("div", { class: "stem big-line" }, `${x.pre}……`), w, refBox(esc(x.pre + x.ref + "。"))); slides.push(s); });
+      J.s4.forEach((x, i) => { const w = writeBox(`④ 半開放${i + 1}：${x.pre}`); w.querySelector("textarea").value = x.pre; const s = slide("", kick("④ 補完句子"), el("div", { class: "stem big-line" }, `${x.pre}……`), w, refBox(esc(x.pre + x.ref + END))); slides.push(s); });
       /* ⑤ 自己造句 */
       { const w = writeBox(`⑤ 自己造句（${J.pat}）`); const c = el("div", { class: "selfck only-stu" }); c.append(el("div", { class: "hint" }, "寫完檢查："), checklist(ck)); slides.push(slide("", kick("⑤ 自己造句"), el("div", { class: "stem" }, `用「${J.pat}」自己造一句。`), legend.cloneNode(true), w, c, refBox(esc(J.s5ref)))); }
       /* ⑥ 接成兩句 */
@@ -862,11 +865,11 @@ function radSortSlide(R) {
 }
 /* 替換：情況、做什麼兩排詞卡各自打亂，配成合理的一組 */
 function swapSlide(J, T) {
-  const P = J.s3.pairs; const q = qid("③ 替換：換情況和做什麼"); let selA = null, selB = null, n = 0;
-  const line = el("div", { class: "stem big-line" }); const paint = () => { const ST = J.swapT; line.innerHTML = `${ST[0]}<span class="slot2 b1">${selA === null ? "情況" : P[selA][0]}</span>${ST[1]}<span class="slot2 b3">${selB === null ? "做什麼" : P[selB][1]}</span>${ST[2]}`; };
+  const P = J.s3.pairs; const SL = J.swapL || ["情況", "做什麼"]; const q = qid(`③ 替換：換${SL[0]}和${SL[1]}`); let selA = null, selB = null, n = 0;
+  const line = el("div", { class: "stem big-line" }); const paint = () => { const ST = J.swapT; line.innerHTML = `${ST[0]}<span class="slot2 b1">${selA === null ? SL[0] : P[selA][0]}</span>${ST[1]}<span class="slot2 b3">${selB === null ? SL[1] : P[selB][1]}</span>${ST[2]}`; };
   const msg = el("div", { class: "segmsg", "aria-live": "polite" }); const got = el("ol", { class: "cgot" });
   const colA = el("div", { class: "ccol" }), colB = el("div", { class: "ccol" });
-  colA.append(el("div", { class: "chead" }, '<span class="blk b1">情況</span>')); colB.append(el("div", { class: "chead" }, '<span class="blk b3">做什麼</span>'));
+  colA.append(el("div", { class: "chead" }, `<span class="blk b1">${SL[0]}</span>`)); colB.append(el("div", { class: "chead" }, `<span class="blk b3">${SL[1]}</span>`));
   const bA = shuffle(P.map((x, k) => k)).map(k => { const b = el("button", { type: "button", class: "ccard" }, P[k][0]); b.onclick = () => { bA.forEach(x => x.classList.remove("sel")); b.classList.add("sel"); selA = k; paint(); check(); }; colA.append(b); return b; });
   const bB = shuffle(P.map((x, k) => k)).map(k => { const b = el("button", { type: "button", class: "ccard" }, P[k][1]); b.onclick = () => { bB.forEach(x => x.classList.remove("sel")); b.classList.add("sel"); selB = k; paint(); check(); }; colB.append(b); return b; });
   const used = new Set();
@@ -879,7 +882,7 @@ function swapSlide(J, T) {
   }
   paint(); const cols = el("div", { class: "ccols" }); cols.append(colA, colB);
   const root = el("div", { class: "combo" }); root.append(line, msg, cols, got);
-  const s = slide("", kick("③ 替換：換「情況」和「做什麼」"), el("div", { class: "hint" }, "左邊選一個情況，右邊選一件事，組成合理的句子。至少組兩句。"), root);
+  const s = slide("", kick(`③ 替換：換「${SL[0]}」和「${SL[1]}」`), el("div", { class: "hint" }, `左邊選一個${SL[0]}，右邊選一個${SL[1]}，組成合理的句子。至少組兩句。`), root);
   s.reveal = () => { got.innerHTML = ""; P.forEach(p => got.append(el("li", {}, J.swapT[0] + p[0] + J.swapT[1] + p[1] + J.swapT[2]))); };
   return s;
 }

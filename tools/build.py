@@ -27,7 +27,7 @@ IANSUI = os.path.join(FONTS, "Iansui_400Regular.ttf")
 BPMF = os.path.join(FONTS, "BpmfIansui_400Regular.ttf")
 DIST = ROOT   # GitHub Pages 直接從儲存庫根目錄發布
 OUT = os.path.join(DIST, "t") if TEST else DIST
-LESSON_IDS = ["8", "9"]
+LESSON_IDS = ["8", "9", "10"]
 IVSR = re.compile("[\U000E0100-\U000E01EF]")
 
 def load_py(path, name):
@@ -84,7 +84,11 @@ def para_html(t, words, chars, rules):
     out = ""; last = 0
     for a, b, w in spans:
         out += seg(last, a) + f'<button type="button" class="w" data-w="{html.escape(w)}">{seg(a, b)}</button>'; last = b
-    return out + seg(last, len(plain))
+    # 詩歌：原稿用「｜」分行，畫面上換行；行數多的段落分成兩欄，投影和平板都不用捲動
+    out += seg(last, len(plain))
+    if "｜" not in out: return out
+    n = out.count("｜") + 1
+    return f'<span class="poem{" two" if n >= 7 else ""}">' + "".join(f'<span class="pline">{x}</span>' for x in out.split("｜")) + "</span>"
 
 NUMS = "一二三四五六七八九十"
 def placeholder(i, words_in):

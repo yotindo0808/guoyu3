@@ -1383,6 +1383,11 @@ html.proj .cslide.teach .cglyph { font-size: 7em; }
 html:not(.proj) .pzmsg { font-family: var(--ui); }
 html:not(.proj) .pzmsg.no { color: #c0392b; }
 html:not(.proj) .pzmsg.ok { color: #1e8449; }
+/* 詩歌課文：一行一句；行數多的段落分成兩欄 */
+.poem { display: block; text-indent: 0; }
+.poem.two { columns: 2; column-gap: 2.5em; column-fill: balance; }
+.poem .pline { display: block; white-space: nowrap; break-inside: avoid; }
+.poem.two { column-gap: 1em; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}
