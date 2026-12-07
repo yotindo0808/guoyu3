@@ -1097,7 +1097,7 @@ html.proj .cslide.teach .cpic .pic, .cslide.teach .cpic .pic { width: 100%; bord
 .zcard { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 12px; border: 2px dashed #b9c3c0; border-radius: 14px; background: #f7f9f8; text-align: left; font: inherit; color: inherit; }
 .zcard .zh { font-size: 1.5em; width: 1.9em; flex: none; display: grid; place-items: center; }
 .zcard .zh .pic { width: 64px; height: 48px; border-radius: 6px; }
-.zcard .zw { font-family: var(--zf), var(--cjk); font-size: 1.35em; letter-spacing: .08em; }
+.zcard .zw { font-family: var(--cjk); font-size: 1.35em; letter-spacing: .08em; }
 .zcard .zx { font-family: var(--ui); font-size: 1.3em; color: #9aa6a3; }
 .zcard:not(.open) .zw, .zcard.open .zx { display: none; }
 .zcard.open { border-style: solid; background: #eef6f4; border-color: #bcd6d1; }
@@ -1391,6 +1391,16 @@ html:not(.proj) .pzmsg.ok { color: #1e8449; }
 .rrow { grid-template-columns: max-content 1fr; }
 .rrow .rh { white-space: nowrap; }
 .rpanel .fpk-h { white-space: nowrap; }
+
+/* 改錯字：錯字標正確字的注音（注音字型沒有這個讀音，另外排一欄直式注音） */
+.fixs .fzw { display: inline-flex; align-items: center; }
+.fixs .fzw .fzc { font-family: var(--nz); }
+.fixs .fzw .fzz { display: inline-flex; align-items: center; font-family: var(--nz); font-size: .3em; line-height: 1; margin-left: .1em; }
+.fixs .fzw .zs { display: flex; flex-direction: column; align-items: center; }
+.fixs .fzw .zs i { font-style: normal; display: block; line-height: 1.05; }
+.fixs .fzw .zs i.zl { line-height: .6; }
+.fixs .fzw .zt { font-size: .9em; margin-left: .05em; }
+html.zy-off .fixs .fzw .fzz { display: none; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}

@@ -385,6 +385,11 @@ function fitPanel(p) {
   for (let k = 1.8; k >= 1; k -= .05) { p.style.fontSize = k.toFixed(2) + "em";
     if (p.scrollHeight <= innerHeight * .92 && p.scrollWidth <= p.clientWidth + 1) break; }
 }
+function zyCol(z) {
+  /* 直式注音：符號由上往下排，二三四聲標在右側，輕聲點在上方 */
+  const lt = z.startsWith("˙"), b = z.replace(/^˙/, ""), t = /[ˊˇˋ]$/.test(b) ? b.slice(-1) : "", sy = t ? b.slice(0, -1) : b;
+  return `<span class="zs">${lt ? '<i class="zl">˙</i>' : ""}${[...sy].map(c => `<i>${c}</i>`).join("")}</span>${t ? `<span class="zt">${t}</span>` : ""}`;
+}
 function towerSlide() {
   /* 參觀路線：一排站點卡片，按一下跳出浮動視窗，逐站看「看到什麼、知道什麼」 */
   const T = L.towers; const blanks = []; const route = el("div", { class: "route", role: "list" });
@@ -736,7 +741,11 @@ const VIEWS = {
         const p = produce({ only: "write", label: `寫國字：${it.slice(0, 2).join("")}`, answer: it[3], check: t => t === it[3] ? { st: "ok" } : { st: "no", msg: "不是這個字" } });
         const s = slide("", kick(x.k), el("div", { class: "stem big-line" }, `寫出注音的國字：<span class="fixs">${show}</span>`), p); s.reveal = p.reveal; s.dataset.nofit = "1"; put(x, s); });
       else if (x.type === "fix") { const p = produce({ only: "write", label: `改錯字：${x.s}`, answer: x.ans, check: t => t === x.ans ? { st: "ok" } : { st: "no", msg: "再找找看" }, hint: `錯的字是「${x.wrong}」` });
-        const s = slide("", kick(x.k), el("div", { class: "stem big-line" }, `找出錯字，寫出正確的字：<span class="fixs">${nz(x.s)}</span>`), p); s.reveal = p.reveal; s.dataset.nofit = "1"; put(x, s); }
+        const w = plainText(x.wrong), sent = el("span", { class: "fixs" });
+        [...x.s.matchAll(/.[\u{E0100}-\u{E01EF}]?/gu)].map(m => m[0]).forEach(g => { if (g[0] === w && x.wzy) sent.insertAdjacentHTML("beforeend", `<span class="fzw"><span class="fzc">${w}</span><span class="fzz" aria-hidden="true">${zyCol(x.wzy)}</span></span>`); else sent.append(g); });
+        const stem = el("div", { class: "stem big-line" }, "找出錯字，寫出正確的字："); stem.append(sent);
+        const say = el("div", { class: "sayrow" }); say.append(sayBtn(() => "找出錯字，寫出正確的字。" + plainText(x.s).replace(w, plainText(x.ans)), "唸題目"));
+        const s = slide("", kick(x.k), say, stem, p); s.reveal = p.reveal; s.dataset.nofit = "1"; put(x, s); }
       else if (x.type === "choice") { const poly = x.k === "多音字" || x.ui; let q = x.k === "多音字" ? x.q.replace(/(濟+)/g, m => nz(m)) : x.q; if (x.nz) q = q.split(x.nz).join(nz(x.nz));
         const c = choiceQ(q, x.opts.map(o => poly ? `<span class="ui">${o}</span>` : o), x.ans, `${x.k}：${plainText(x.q)}`); const s = slide("", kick(x.k), poly ? null : sayRow(c), c); s.reveal = c.reveal; put(x, s); }
       else if (x.type === "ord") { const o = ordBox(x.cards, `句型排列：${x.cards.join("")}`); put(x, slide("", kick(x.k), o)); }
