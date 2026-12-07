@@ -1347,7 +1347,7 @@ html.proj .cslide.teach .cglyph { font-size: 7em; }
 .pzp { position: absolute; transform-origin: 0 0; cursor: grab; border-radius: 6px; }
 .pzp img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .pzp:not(.placed) { background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
-.pzp.drag { cursor: grabbing; z-index: 5; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.pzp.drag { cursor: grabbing; z-index: 50; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
 .pzp.back { transition: left .25s, top .25s, transform .25s; }
 .pzp.placed { cursor: default; background: transparent; box-shadow: none; transition: left .3s, top .3s, transform .3s; z-index: 1; }
 .pzp .pzno { position: absolute; left: -.2em; top: -.9em; font-family: var(--ui); font-size: 18px; color: #c0392b; background: #fff; border-radius: 50%; line-height: 1; display: none; }
@@ -1401,6 +1401,25 @@ html:not(.proj) .pzmsg.ok { color: #1e8449; }
 .fixs .fzw .zs i.zl { line-height: .6; }
 .fixs .fzw .zt { font-size: .9em; margin-left: .05em; }
 html.zy-off .fixs .fzw .fzz { display: none; }
+
+/* 寫寫看：左邊部件拼字動畫，右邊大寫字格 */
+.trow { align-items: flex-start; gap: 2em; }
+.trow .model { width: var(--ms, 4.5em); height: var(--ms, 4.5em); }
+.trow .model .mch { font-size: calc(var(--ms, 80px) * .8); }
+.trow .model.mcolor { width: auto; height: auto; }
+.trow .model.mcolor img { width: var(--ms, 240px); height: var(--ms, 240px); }
+.pza { display: flex; flex-direction: column; align-items: center; gap: .5em; }
+.pzaf { position: relative; width: var(--pa, 240px); height: var(--pa, 240px); background: #fff; border: 2px solid var(--line, #ccc); border-radius: 14px; overflow: hidden;
+  background-image: linear-gradient(#f0d6d1, #f0d6d1), linear-gradient(#f0d6d1, #f0d6d1); background-size: 100% 1px, 1px 100%; background-position: center; background-repeat: no-repeat; }
+.pzaf img { position: absolute; opacity: 0; }
+.pzaf img.in { animation: pzain .8s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes pzain { from { opacity: 0; transform: translate(35%, -25%) scale(1.35); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.pzaf.done { box-shadow: 0 0 0 4px #ffd54a; }
+.pzacap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3em; font-size: 1.5em; font-family: var(--nz); }
+.pzat { padding: 0 .3em; border-radius: 8px; color: #9aa6a4; transition: .3s; }
+.pzat.on { color: var(--ink, #222); background: #fff3c4; }
+.pzaar { color: #b5bfbd; font-size: .8em; }
+html.proj .pzat.on { color: #222; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}

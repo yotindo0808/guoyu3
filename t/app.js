@@ -1427,7 +1427,7 @@ function ynSlide(stemHtml, ans, label, labels = ["用得󠇡對", "用得󠇡不
 
 /* ── 寫字格（描寫、看詞寫字共用）：逐步提示＋手寫辨識，寫完讓學生點選自己寫的字 ── */
 function inkPad(o) {
-  const box = el("div", { class: "ipad" }); const size = Math.max(170, Math.min(260, Math.floor(innerHeight * .32)));
+  const box = el("div", { class: "ipad" }); const size = o.size || Math.max(170, Math.min(260, Math.floor(innerHeight * .32)));
   const cv = el("canvas", { width: String(size * 2), height: String(size * 2), "aria-label": "寫字格，用手指或觸控筆寫" }); cv.style.width = cv.style.height = size + "px"; cv.style.touchAction = "none";
   const g = cv.getContext("2d"); g.scale(2, 2); let ink = [], stroke = null, t0 = 0, hint = 0;
   const FONT = `${size * .8}px "L${cur.lesson}", "IansuiUI", serif`;
@@ -1487,12 +1487,39 @@ function mustSlides(c) {
 }
 function traceSlide(c, head) {
   const q4 = qid(`描寫：${c.c}`); const r4 = el("div");
-  /* 旁邊已經有範字可以看，寫字格就不󠇡再給提示；範字用部件分色的彩色生字（課文解鎖後才有，沒有時用一󠇢般國字） */
-  const p4 = inkPad({ ch: c.c, st: c.st, hints: false, onPick: (ch, h) => { const ok = ch === c.c; logAns(q4, ok, ch + (h ? `（用了${h}個提示）` : "")); if (ok) { p4.lock(); p4.res.innerHTML = '<span class="okmsg">√ 寫對了！</span>'; r4.classList.add("answered"); } else p4.res.innerHTML = `<span class="nomsg">這是「${nz(ch)}」，不󠇡是我們要寫的字。</span>看看左邊的字，擦掉再寫一󠇡次。`; } });
-  const model = el("div", { class: "model" + (c.img ? " mcolor" : "") }, c.img ? `<img src="${c.img}" alt="${c.c}（部件分色）">` : `<span class="mch nozy">${c.c}</span>`);
-  const w4 = el("div", { class: "wrow" }); w4.append(model, p4); r4.append(w4);
-  const s4 = slide("", head, el("div", { class: "inst" }, "看左邊的字，在格子󠇡裡寫一󠇡次。"), r4); s4.dataset.nofit = "1";
+  /* 旁邊已經有範字可以看，寫字格就不󠇡再給提示。範字：有部件圖（課文解鎖後）就播放「部件依寫字先後拼成字」的動畫，沒有時用一󠇢般國字 */
+  const N = (L.net || {})[c.c] || { bj: [] };
+  const anim = (c.parts || []).length ? partsAnim(c, N) : null;
+  const model = anim ? anim.el : el("div", { class: "model" + (c.img ? " mcolor" : "") }, c.img ? `<img src="${c.img}" alt="${c.c}（部件分色）">` : `<span class="mch nozy">${c.c}</span>`);
+  const pick = (ch, h) => { const ok = ch === c.c; logAns(q4, ok, ch + (h ? `（用了${h}個提示）` : "")); if (ok) { p4.lock(); p4.res.innerHTML = '<span class="okmsg">√ 寫對了！</span>'; r4.classList.add("answered"); } else p4.res.innerHTML = `<span class="nomsg">這是「${nz(ch)}」，不󠇡是我們要寫的字。</span>看看左邊的字，擦掉再寫一󠇡次。`; };
+  let p4 = inkPad({ ch: c.c, st: c.st, hints: false, onPick: pick }), sz = 0;
+  const w4 = el("div", { class: "wrow trow" }); w4.append(model, p4); r4.append(w4);
+  const s4 = slide("", head, el("div", { class: "inst" }, anim ? "看左邊的部件怎麼拼成字，再在格子󠇡裡寫一󠇡次。" : "看左邊的字，在格子󠇡裡寫一󠇡次。"), r4); s4.dataset.nofit = "1";
+  /* 寫字格跟「生字練習」一󠇡樣大：依畫面剩下的高度決定 */
+  const lay = () => { const st = s4.closest(".dstage") || s4; if (!w4.isConnected || !w4.offsetParent) return;
+    const av = st.getBoundingClientRect().bottom - w4.getBoundingClientRect().top - 195;
+    const n = Math.max(180, Math.min(440, Math.floor(Math.min(av, (w4.clientWidth - 40) / 2))));
+    if (n !== sz && !r4.classList.contains("answered")) { sz = n; const np = inkPad({ ch: c.c, st: c.st, hints: false, onPick: pick, size: n }); p4.replaceWith(np); p4 = np; }
+    if (anim) anim.size(Math.min(n, 360)); else model.style.setProperty("--ms", Math.min(n, 300) + "px"); };
+  s4.onshow = () => requestAnimationFrame(() => { lay(); if (anim) anim.play(); });
+  addEventListener("resize", () => { if (w4.isConnected) lay(); });
   return s4;
+}
+function partsAnim(c, N) {
+  /* 部件依顏色順序（寫字先後）一󠇡個󠇡一󠇡個󠇡飛進字框，最後拼成完整的字；後放的部件疊在前面的上面 */
+  const names = (N.bj || []).map(t => t.replace("*", ""));
+  const box = el("div", { class: "pza" }), fr = el("div", { class: "pzaf" }), cap = el("div", { class: "pzacap" });
+  const imgs = c.parts.map((p, k) => { const i = el("img", { src: p.u, alt: "", draggable: "false" }); Object.assign(i.style, { left: p.x * 100 + "%", top: p.y * 100 + "%", width: p.w * 100 + "%", height: p.h * 100 + "%", zIndex: 1 + k }); fr.append(i); return i; });
+  const tags = c.parts.map((p, k) => { if (k) cap.append(el("span", { class: "pzaar" }, "→")); const t = el("span", { class: "pzat" }, names[k] || "①②③④⑤⑥⑦"[k]); cap.append(t); return t; });
+  const again = el("button", { type: "button", class: "btn pzaplay" }, "▶ 再看一󠇡次");
+  box.append(fr, cap, again); box.setAttribute("role", "img"); box.setAttribute("aria-label", `「${c.c}」照 ${names.join("、")} 的順序拼成`);
+  let timers = [];
+  const play = () => { timers.forEach(clearTimeout); timers = []; fr.classList.remove("done");
+    imgs.forEach(i => i.classList.remove("in")); tags.forEach(t => t.classList.remove("on")); void fr.offsetWidth;
+    imgs.forEach((i, k) => timers.push(setTimeout(() => { i.classList.add("in"); tags.forEach((t, j) => t.classList.toggle("on", j === k)); }, 400 + k * 1100)));
+    timers.push(setTimeout(() => { fr.classList.add("done"); tags.forEach(t => t.classList.add("on")); }, 400 + imgs.length * 1100)); };
+  again.onclick = play;
+  return { el: box, play, size: n => box.style.setProperty("--pa", n + "px") };
 }
 function wordWriteSlide(c, word, wh, label, head) {
   const q = qid(label); const r = el("div"); let got = false;
@@ -2068,12 +2095,12 @@ function pzBox(c, N, o = {}) {
     pcs.filter(o => o.placed).forEach(o => put(o, FX + o.p.x * S, FY + o.p.y * S, 1));
   };
   box.relay = relay;
-  const place = o => { o.placed = true; o.d.classList.add("placed"); put(o, FX + o.p.x * S, FY + o.p.y * S, 1); next++;
+  const place = o => { o.placed = true; o.d.classList.add("placed"); o.d.style.zIndex = 2 + o.k; put(o, FX + o.p.x * S, FY + o.p.y * S, 1); next++;
     pcs.forEach(x => x.d.classList.remove("hint")); frame.querySelectorAll(".pzspot").forEach(x => x.remove());
     if (next >= pcs.length) { say(`完成了！「${c.c}」是照 ${names.filter(Boolean).join(" → ") || "顏色順序"} 的順序寫的。`, "ok"); frame.classList.add("done"); if (HAS_TTS) { stopSpeak(); speak(c.c); }
       if (quiz && !proj()) { if (!logged) logAns(qi, true, "照順序拼完"); else logText(qid(`拼部件：${c.c}（完成）`), "拼完了"); logged = true; } }
     else say(quiz ? "✅ 對了！下一󠇡個󠇡要放哪一󠇡個󠇡？" : `✅ 對了！下一󠇡個󠇡要放 ${who(next)}`, "ok"); };
-  const reset = () => { clearTimeout(timer); next = 0; frame.classList.remove("done"); pcs.forEach(o => { o.placed = false; o.d.classList.remove("placed"); }); shuffle(); relay(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`); };
+  const reset = () => { clearTimeout(timer); next = 0; frame.classList.remove("done"); pcs.forEach(o => { o.placed = false; o.d.classList.remove("placed"); o.d.style.zIndex = ""; }); shuffle(); relay(); say(`照寫字的順序，把部件拖進字框。先放哪一󠇡個󠇡？`); };
   mix.onclick = reset;
   let hintLv = 0;
   ans.onclick = () => {
