@@ -1623,6 +1623,11 @@ function structSlides() {
 }
 function peekBox(html, cls) { const b = el("button", { type: "button", class: "fpk " + (cls || "") }, `<span class="fpk-c">${html}</span><span class="fpk-h">按一󠇡下顯示</span>`); b.onclick = () => b.classList.toggle("open"); return b; }
 /* 三座塔表格 */
+function fitPanel(p) {
+  /* 浮動視窗：在畫面放得下的範圍內把字放到最大 */
+  for (let k = 1.8; k >= 1; k -= .05) { p.style.fontSize = k.toFixed(2) + "em";
+    if (p.scrollHeight <= innerHeight * .92 && p.scrollWidth <= p.clientWidth + 1) break; }
+}
 function towerSlide() {
   /* 參觀路線：一󠇢排站點卡片，按一󠇡下跳出浮動視窗，逐站看「看到什麼、知道什麼」 */
   const T = L.towers; const blanks = []; const route = el("div", { class: "route", role: "list" });
@@ -1644,7 +1649,7 @@ function towerSlide() {
     const card = el("button", { type: "button", class: "rstop", role: "listitem" }, `${pic(T.imgs[k], c)}<div class="rname"><span class="rno">${k + 1}</span>${c}</div><span class="rdone" aria-hidden="true">✓</span>`);
     const hide = () => { wrap.hidden = true; document.removeEventListener("keydown", esc); if (proj() || mine.every(b => b.classList.contains("ok"))) card.classList.add("seen"); card.focus(); };
     const esc = e => { if (e.key === "Escape") hide(); };
-    const show = () => { wrap.hidden = false; document.addEventListener("keydown", esc); ctx.slideBlanks = mine; const b = mine.find(x => !x.classList.contains("ok")); if (b) b.click(); else close.focus(); };
+    const show = () => { wrap.hidden = false; document.addEventListener("keydown", esc); fitPanel(panel); ctx.slideBlanks = mine; const b = mine.find(x => !x.classList.contains("ok")); if (b) b.click(); else close.focus(); };
     close.onclick = hide; wrap.onclick = e => { if (e.target === wrap) hide(); }; card.onclick = show;
     route.append(card); if (k < T.cols.length - 1 && T.arrow !== false) route.append(el("div", { class: "rarrow", "aria-hidden": "true" }, "➜"));
     return wrap;

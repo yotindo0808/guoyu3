@@ -1160,7 +1160,7 @@ html.proj .rpanel { background: #1f3a37; color: #eef; }
 .rstop .rname { font-size: 1.3em; }
 .rarrow { font-size: 1em; }
 .rpop { font-size: clamp(16px, 3.3vh, 30px); }
-.rpanel { font-size: 1em; width: min(46em, 94vw); padding: .8em 1.2em; gap: .45em; }
+.rpanel { font-size: 1em; width: min(40em, 94vw); padding: .8em 1.2em; gap: .45em; }
 .rhead .pic { width: 4.5em; }
 .rhead .rname { font-size: 1.35em; }
 .rhead .rno { font-size: .6em; margin-right: .5em; vertical-align: middle; }
@@ -1388,6 +1388,9 @@ html:not(.proj) .pzmsg.ok { color: #1e8449; }
 .poem.two { columns: 2; column-gap: 2.5em; column-fill: balance; }
 .poem .pline { display: block; white-space: nowrap; break-inside: avoid; }
 .poem.two { column-gap: 1em; }
+.rrow { grid-template-columns: max-content 1fr; }
+.rrow .rh { white-space: nowrap; }
+.rpanel .fpk-h { white-space: nowrap; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}
