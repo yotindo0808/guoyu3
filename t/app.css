@@ -1,7 +1,7 @@
 
 /* 版面構想：上方一列工具（課次、分頁、模式、注音、字級），下方一次只顯示一張卡片，用按鈕或左右鍵切換，盡量不必上下滑動 */
 /* 全站芫荽體：介面文字另存一份小字型；各課的芫荽體（--lf）與注音芫荽體（--zf）依課次子集，進入哪一課才載入 */
-@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=aeddcb34) format("woff2"); font-display: block; }
+@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=3b372512) format("woff2"); font-display: block; }
 :root {
   --bg: #f4f1ea;            /* 米白紙色 */
   --paper: #fffdf8;
@@ -1393,14 +1393,14 @@ html:not(.proj) .pzmsg.ok { color: #1e8449; }
 .rpanel .fpk-h { white-space: nowrap; }
 
 /* 改錯字：錯字標正確字的注音（注音字型沒有這個讀音，另外排一欄直式注音） */
-.fixs .fzw { display: inline-flex; align-items: center; }
-.fixs .fzw .fzc { font-family: var(--nz); }
-.fixs .fzw .fzz { display: inline-flex; align-items: center; font-family: var(--nz); font-size: .3em; line-height: 1; margin-left: .1em; }
-.fixs .fzw .zs { display: flex; flex-direction: column; align-items: center; }
-.fixs .fzw .zs i { font-style: normal; display: block; line-height: 1.05; }
-.fixs .fzw .zs i.zl { line-height: .6; }
-.fixs .fzw .zt { font-size: .9em; margin-left: .05em; }
-html.zy-off .fixs .fzw .fzz { display: none; }
+.fzw { display: inline-flex; align-items: center; }
+.fzw .fzc { font-family: var(--nz); }
+.fzw .fzz { display: inline-flex; align-items: center; font-family: var(--nz); font-size: .3em; line-height: 1; margin-left: .1em; }
+.fzw .zs { display: flex; flex-direction: column; align-items: center; }
+.fzw .zs i { font-style: normal; display: block; line-height: 1.05; }
+.fzw .zs i.zl { line-height: .6; }
+.fzw .zt { font-size: .9em; margin-left: .05em; }
+html.zy-off .fzw .fzz { display: none; }
 
 /* 寫寫看：左邊部件拼字動畫，右邊大寫字格 */
 .trow { align-items: flex-start; gap: 2em; }
@@ -1420,6 +1420,12 @@ html.zy-off .fixs .fzw .fzz { display: none; }
 .pzat.on { color: var(--ink, #222); background: #fff3c4; }
 .pzaar { color: #b5bfbd; font-size: .8em; }
 html.proj .pzat.on { color: #222; }
+
+/* 拼部件測驗：題目的詞把要拼的字換成空格（保留注音），不先露出答案 */
+.fzw.zblank .fzz { font-size: .36em; }
+.fzw.zblank .fzc { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-radius: 6px; box-sizing: border-box; color: #2f7d76; }
+.pzframe.noghost .pzghost { display: none; }
+.pzbar .btn { white-space: nowrap; flex: none; }
 
 
 .lockp{display:block;padding:14px 18px;border:2px dashed #c9b28a;border-radius:12px;background:#fffaf0;color:#6b5a3a;line-height:1.8}

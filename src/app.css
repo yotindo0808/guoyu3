@@ -1393,14 +1393,14 @@ html:not(.proj) .pzmsg.ok { color: #1e8449; }
 .rpanel .fpk-h { white-space: nowrap; }
 
 /* 改錯字：錯字標正確字的注音（注音字型沒有這個讀音，另外排一欄直式注音） */
-.fixs .fzw { display: inline-flex; align-items: center; }
-.fixs .fzw .fzc { font-family: var(--nz); }
-.fixs .fzw .fzz { display: inline-flex; align-items: center; font-family: var(--nz); font-size: .3em; line-height: 1; margin-left: .1em; }
-.fixs .fzw .zs { display: flex; flex-direction: column; align-items: center; }
-.fixs .fzw .zs i { font-style: normal; display: block; line-height: 1.05; }
-.fixs .fzw .zs i.zl { line-height: .6; }
-.fixs .fzw .zt { font-size: .9em; margin-left: .05em; }
-html.zy-off .fixs .fzw .fzz { display: none; }
+.fzw { display: inline-flex; align-items: center; }
+.fzw .fzc { font-family: var(--nz); }
+.fzw .fzz { display: inline-flex; align-items: center; font-family: var(--nz); font-size: .3em; line-height: 1; margin-left: .1em; }
+.fzw .zs { display: flex; flex-direction: column; align-items: center; }
+.fzw .zs i { font-style: normal; display: block; line-height: 1.05; }
+.fzw .zs i.zl { line-height: .6; }
+.fzw .zt { font-size: .9em; margin-left: .05em; }
+html.zy-off .fzw .fzz { display: none; }
 
 /* 寫寫看：左邊部件拼字動畫，右邊大寫字格 */
 .trow { align-items: flex-start; gap: 2em; }
@@ -1420,3 +1420,9 @@ html.zy-off .fixs .fzw .fzz { display: none; }
 .pzat.on { color: var(--ink, #222); background: #fff3c4; }
 .pzaar { color: #b5bfbd; font-size: .8em; }
 html.proj .pzat.on { color: #222; }
+
+/* 拼部件測驗：題目的詞把要拼的字換成空格（保留注音），不先露出答案 */
+.fzw.zblank .fzz { font-size: .36em; }
+.fzw.zblank .fzc { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-radius: 6px; box-sizing: border-box; color: #2f7d76; }
+.pzframe.noghost .pzghost { display: none; }
+.pzbar .btn { white-space: nowrap; flex: none; }
