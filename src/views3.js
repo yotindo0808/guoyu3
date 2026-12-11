@@ -512,8 +512,68 @@ function hwSlides() {
 }
 
 /* ══════════ 各分頁 ══════════ */
+/* ── 學習地圖：閱讀有方法（讀懂句子）＋寫作有方法（寫景）── */
+function mapHL(s, keys, cls) { let o = s; keys.forEach(k => { if (k) o = o.split(k).join(`<b class="${cls}">${k}</b>`); }); return o; }
+function mapView() {
+  const M = L.map, T = tier();
+  const mslide = (...a) => { const x = slide(...a); x.dataset.nofit = "1"; return x; };
+  const showBtn = (label, fn) => { const b = el("button", { type: "button", class: "btn solid mapbtn" }, label); b.onclick = () => { fn(); b.disabled = true; }; return b; };
+  /* 流程圖：讀句子 → 讀懂了沒？ → 找句型／看標點 → 放回文章確認 */
+  const flowSlide = () => { const F = M.flow, d = el("div", { class: "mflow" });
+    d.innerHTML = `<div class="mfrow"><div class="mfb mf1">📖 ${F.start}</div><div class="mfa">➜</div><div class="mfb mf2">🤔 ${F.ask}</div></div>
+      <div class="mfsplit"><div class="mfyes"><span class="mftag ok">讀懂了</span><div class="mfb mf3">👉 ${F.yes.replace(/^讀懂了：/, "")}</div></div>
+      <div class="mfno"><span class="mftag no">讀不懂</span><div class="mftools">${F.tools.map(t => `<div class="mfb mf4">${t}</div>`).join("")}</div><div class="mfa">⬇</div><div class="mfb mf5">🔁 ${F.check}</div></div></div>`;
+    return mslide("mapslide", kick("閱讀有方法──讀懂句子的意思"), el("div", { class: "inst" }, "讀不懂句子的時候，可以用這兩種方法幫忙。"), d); };
+  /* 找句型：先唸句子，再按按鈕把關鍵詞亮出來 */
+  const patSlide = (x, i) => { const sent = el("div", { class: "msent big-line" }, x.s), exp = el("div", { class: "mexp", hidden: "" });
+    exp.innerHTML = `<div class="mparts">${x.parts.map(([a, b]) => `<div class="mpart"><span class="mpk">${a}</span><span class="mpv">${b}</span></div>`).join("")}</div><p>${x.note}</p>`;
+    const b = showBtn(`🔍 找句型「${x.name}」`, () => { sent.innerHTML = mapHL(x.s, x.kws, "mkw"); exp.hidden = false; });
+    return mslide("mapslide", kick(`方法一：找句型 ${i + 1}`), sayRow(sent), sent, tools(b), exp); };
+  /* 看標點符號 */
+  const punSlide = (x, i) => { const sent = el("div", { class: "msent big-line" }, x.s), exp = el("div", { class: "mexp", hidden: "" }, `<p><b class="mmark">${x.mark}</b> ${x.name}：${x.note}</p>`);
+    const b = showBtn(`🔍 看${x.name}「${x.mark}」`, () => { sent.innerHTML = mapHL(x.s, [x.mark], "mpun"); exp.hidden = false; });
+    return mslide("mapslide", kick(`方法二：看標點符號 ${i + 1}`), sayRow(sent), sent, tools(b), exp); };
+  /* 移動描寫：一站一站亮出來 */
+  const routeBox = (stops, sub) => { const r = el("div", { class: "mroute" }); let k = 0;
+    const cells = stops.map((st, i) => { const c = el("div", { class: "mstop" }, `<span class="mno">${i + 1}</span><span class="mem">${st.e}</span><span class="mnm">${st.n}</span>${st.p ? `<span class="mpg">${st.p}</span>` : ""}`); return c; });
+    cells.forEach((c, i) => { r.append(c); if (i < cells.length - 1) r.append(el("span", { class: "marr" }, "➜")); });
+    const nx = el("button", { type: "button", class: "btn solid mapbtn" }, `👣 ${sub || "走到下一站"}`);
+    nx.onclick = () => { if (k < cells.length) { cells[k].classList.add("on"); r.querySelectorAll(".marr")[k - 1]?.classList.add("on"); k++; } if (k >= cells.length) nx.disabled = true; };
+    return { r, nx }; };
+  const moveSlide = () => { const V = M.move, { r, nx } = routeBox(V.stops);
+    return mslide("mapslide", kick(`寫作有方法──寫景：${V.title}`), el("div", { class: "mrule" }, `🚶 ${V.rule}`), el("div", { class: "inst" }, `以${V.src}為例：作者跟著參觀路線，一段寫一個景點。`), r, tools(nx)); };
+  /* 定點描寫：兩個位置用兩種顏色標出來，旁邊畫方向箭頭 */
+  const fixSlide = (x) => { const sent = el("div", { class: "msent big-line" }, x.s), exp = el("div", { class: "mexp", hidden: "" });
+    const dia = el("div", { class: `mdir d-${x.dir}` }, `<span class="mda"><i>${x.e[0]}</i>${x.a}</span><span class="mdarr">${x.dir === "up" ? "⬆" : "➜"}</span><span class="mdb"><i>${x.e[1]}</i>${x.b}</span>`);
+    exp.append(dia);
+    const b = showBtn(`🔍 找出${x.a}和${x.b}`, () => { sent.innerHTML = mapHL(mapHL(x.s, [x.ka], "mka"), [x.kb], "mkb"); exp.hidden = false; });
+    return mslide("mapslide", kick(`${M.fixed.title}：${x.name}`), el("div", { class: "mrule" }, `🧍 ${M.fixed.rule}`), sayRow(sent), sent, tools(b), exp); };
+  /* 我會運用：讀短文，找出移動路線 */
+  const applySlide = () => { const A = M.apply, txt = el("div", { class: "msent mapply" }, A.text.join(""));
+    const { r, nx } = routeBox(A.stops, "畫出下一站");
+    const kb = showBtn("🔍 找出順序詞", () => { txt.innerHTML = mapHL(A.text.join(""), A.kws, "mkw"); });
+    return mslide("mapslide", kick(`${A.title}：移動描寫的路線`), el("div", { class: "inst" }, "讀短文，找出作者走過的地方，把路線畫出來。"), sayRow(txt), txt, tools(kb, nx), r); };
+  if (T === "proj") return deck([
+    { name: "讀懂句子", hint: "讀不懂的句子，先找句型，再看標點符號。", slides: [flowSlide(), ...M.pattern.map(patSlide), ...M.punct.map(punSlide)] },
+    { name: "移動描寫", hint: "一邊走一邊寫，位置換了，看到的景物也跟著換。", slides: [moveSlide()] },
+    { name: "定點描寫", hint: "站在一個地方不動，照高低、遠近的順序寫。", slides: M.fixed.ways.map(fixSlide) },
+    { name: "我會運用", hint: "讀短文，找出移動的路線。", slides: [applySlide()] },
+  ]);
+  /* 學生：先看方法卡，再做題 */
+  const ck = (x, i) => { const c = choiceQ(mk(x.q), x.opts, x.ans, `${x.k}${i + 1}`); const s = slide("", kick(x.k), sayRow(c), c); s.reveal = c.reveal; return s; };
+  const R = L.rvs, by = k => R.filter(x => x.sec === k);
+  const ord = x => slide("", kick(x.k), ordBox(x.cards, `${x.k}：${x.cards.join("→")}`, { inst: "照順序按卡片，排出參觀路線。", ph: "按下面的卡片排出路線" }));
+  return deck([
+    { name: "讀懂句子", hint: "先看方法，再做題目。", slides: [flowSlide(), ...M.pattern.map(patSlide), ...by("找句型").map(ck), ...M.punct.map(punSlide), ...by("看標點符號").map(ck)] },
+    { name: "寫景方法", hint: "移動描寫：一邊走一邊寫；定點描寫：站著不動照順序寫。", slides: [moveSlide(), ...M.fixed.ways.map(fixSlide), ...by("寫景方法").map(ck)] },
+    { name: "排出路線", hint: "讀短文，排出參觀的順序。", slides: [applySlide(), ...by("排出路線").filter(x => x.type === "ord").map(ord)] },
+    { name: "完成", slides: [finishSlide()] },
+  ], { submit: true });
+}
+
 const VIEWS = {
   text() {
+    if (L.kind === "map") return mapView();
     const T = tier(); const n = (L.text || []).length || 5;
     if (T === "proj") {
       const secs = [

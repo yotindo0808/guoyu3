@@ -27,7 +27,7 @@ IANSUI = os.path.join(FONTS, "Iansui_400Regular.ttf")
 BPMF = os.path.join(FONTS, "BpmfIansui_400Regular.ttf")
 DIST = ROOT   # GitHub Pages 直接從儲存庫根目錄發布
 OUT = os.path.join(DIST, "t") if TEST else DIST
-LESSON_IDS = ["8", "9", "10"]
+LESSON_IDS = ["8", "9", "m3", "10", "11", "12"]   # m3＝學習地圖三（第九、十課之間）
 IVSR = re.compile("[\U000E0100-\U000E01EF]")
 
 def load_py(path, name):
@@ -157,7 +157,10 @@ def build_lesson(lid, key, keep=None):
     # 課文
     words = [w["w"] for w in L["words"]]
     chars = {c["c"] for c in L["cards"]}
-    if keep is None:
+    if L.get("kind") == "map":   # 學習地圖：沒有課文
+        text, paras = [], []
+        D["text"] = []
+    elif keep is None:
         text = [x for x in open(os.path.join(PRIV, f"text{lid}.txt"), encoding="utf-8").read().split("\n") if x.strip()]
         paras = [para_html(t, words, chars, rules) for t in text]
         winp = [[w for w in sorted(words, key=lambda w: t.find(w)) if w in t] for t in text]
@@ -198,7 +201,7 @@ def build_lesson(lid, key, keep=None):
 
 def main():
     keep = None; k = None
-    if not all(os.path.exists(os.path.join(PRIV, f"text{lid}.txt")) for lid in LESSON_IDS):
+    if not all(os.path.exists(os.path.join(PRIV, f"text{lid}.txt")) for lid in LESSON_IDS if not lid.startswith("m")):
         keep = {}
         for lid in LESSON_IDS:
             old = os.path.join(OUT, "lessons", lid)

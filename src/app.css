@@ -1426,3 +1426,50 @@ html.proj .pzat.on { color: #222; }
 .fzw.zblank .fzc { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-radius: 6px; box-sizing: border-box; color: #2f7d76; }
 .pzframe.noghost .pzghost { display: none; }
 .pzbar .btn { white-space: nowrap; flex: none; }
+
+/* ── 學習地圖 ── */
+.slide.mapslide { font-size: clamp(15px, 3vh, 36px); }
+.mapslide .inner { gap: .45em; }
+.mapbtn { font-size: 1em; }
+.mflow { display: flex; flex-direction: column; align-items: center; gap: .5em; font-size: 1.15em; }
+.mfrow { display: flex; align-items: center; gap: .6em; }
+.mfb { padding: .3em .8em; border-radius: 14px; border: 2px solid #c9d6d4; background: #fff; color: #223; text-align: center; font-weight: 600; }
+.mf1 { background: #e8f3f2; } .mf2 { background: #fff6d6; border-color: #e6c75a; }
+.mf3 { background: #e6f6ea; border-color: #7cc28a; } .mf4 { background: #fdecea; border-color: #e59a8c; } .mf5 { background: #eef1fb; border-color: #9aa9df; }
+.mfa { color: #d9822b; font-size: 1.1em; line-height: 1; }
+.mfsplit { display: flex; gap: 2em; align-items: flex-start; justify-content: center; }
+.mfyes, .mfno { display: flex; flex-direction: column; align-items: center; gap: .3em; }
+.mftools { display: flex; gap: .5em; }
+.mftag { font-size: .8em; padding: .05em .6em; border-radius: 999px; color: #fff; }
+.mftag.ok { background: #3c9a52; } .mftag.no { background: #c4513c; }
+.msent { font-size: 1.55em; line-height: 2; padding: .2em .6em; background: #fff; color: #223; border-radius: 14px; border: 2px dashed #d5dfdd; }
+.msent.mapply { font-size: 1.2em; line-height: 1.9; }
+.mkw { background: #ffe38a; color: #8a3f00; border-radius: 6px; padding: 0 .1em; }
+.mpun { background: #ffd0c4; color: #c4313c; border-radius: 6px; padding: 0 .15em; font-size: 1.25em; }
+.mka { background: #d7ecff; color: #14467a; border-bottom: 4px solid #3a86d6; }
+.mkb { background: #ffe0ec; color: #7a1440; border-bottom: 4px solid #d6457a; }
+.mexp { font-size: 1.2em; background: #fffbe8; color: #223; border-radius: 14px; padding: .35em .8em; border: 2px solid #f0dd9a; }
+.mexp p { margin: .15em 0; }
+.mparts { display: flex; gap: 1em; flex-wrap: wrap; }
+.mpart { display: flex; gap: .4em; align-items: center; }
+.mpk { background: #2f7d76; color: #fff; border-radius: 8px; padding: .05em .5em; font-size: .85em; }
+.mmark { color: #c4313c; font-size: 1.3em; }
+.mrule { font-size: 1.15em; font-weight: 600; color: #2f5d58; }
+html.proj .mrule { color: #ffe9a8; }
+.mroute { display: flex; align-items: center; justify-content: center; gap: .35em; flex-wrap: wrap; margin: .3em 0; }
+.mstop { display: flex; flex-direction: column; align-items: center; gap: .05em; padding: .4em .7em; border-radius: 16px; border: 2px dashed #c9d6d4; background: #fff; color: #223; opacity: .25; transition: .4s; min-width: 5em; position: relative; }
+.mstop.on { opacity: 1; border-style: solid; border-color: #2f7d76; box-shadow: 0 4px 0 #cfe3e0; }
+.mno { position: absolute; top: -.6em; left: -.4em; background: #d9822b; color: #fff; border-radius: 50%; width: 1.6em; height: 1.6em; display: grid; place-items: center; font-size: .85em; }
+.mem { font-size: 2.3em; line-height: 1.1; }
+.mnm { font-size: 1.2em; font-weight: 700; }
+.mpg { font-size: .8em; color: #6b7b79; }
+.marr { font-size: 1.5em; color: #8aa; transition: .4s; } .marr.on { color: #d9822b; }
+.mdir { display: flex; align-items: center; justify-content: center; gap: .8em; font-size: 1.2em; }
+.mda, .mdb { display: flex; align-items: center; gap: .3em; padding: .15em .7em; border-radius: 12px; font-weight: 700; color: #223; }
+.mda { background: #d7ecff; } .mdb { background: #ffe0ec; }
+.mda i, .mdb i { font-style: normal; font-size: 1.4em; }
+.mdarr { font-size: 1.5em; color: #d9822b; }
+html.proj .msent .mkw, .msent .mkw { color: #8a3f00; }
+html.proj .msent .mpun, .msent .mpun { color: #c4313c; }
+html.proj .msent .mka, .msent .mka { color: #14467a; }
+html.proj .msent .mkb, .msent .mkb { color: #7a1440; }

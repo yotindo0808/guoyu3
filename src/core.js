@@ -2201,6 +2201,8 @@ function renderTabs(none) {
   TABS.forEach(([id, name, tip]) => {
     if (!tabAllowed(id)) return;
     const L0 = LESSONS[cur.lesson]; const notyet = L0 && L0.ready && !L0.ready.includes(id);
+    if (notyet && L0.kind === "map") return;   // 學習地圖只有兩個分頁
+    if (L0 && L0.tabNames && L0.tabNames[id]) name = L0.tabNames[id];
     const locked = tm && !tabOpen(cur.lesson, id), star = today.some(x => x.lesson === cur.lesson && x.tab === id);
     const a = el("a", { href: `#l${cur.lesson}-${id}`, title: notyet ? "製作中" : locked ? "老師還沒開放" : tip, class: notyet ? "notyet" : locked ? "locked" : (star ? "today" : "") }, (locked ? "🔒" : star ? "★" : "") + name + (!proj() && flowerOf(cur.lesson, id) ? `<span class="tflw" aria-label="${flowerOf(cur.lesson, id)} 朵花">${FLOWER.repeat(flowerOf(cur.lesson, id))}</span>` : ""));
     if (!none && id === cur.tab) a.setAttribute("aria-current", "page"); t.append(a);
