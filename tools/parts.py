@@ -80,3 +80,15 @@ def split(path, n_expect=None):
         if len(gy): part[gy - y0, gx - x0] = np.concatenate([col[:3], [255]]).astype(np.uint8)
         out.append({"img": Image.fromarray(part, "RGBA"), "x": x0 / W, "y": y0 / H, "w": (x1 - x0) / W, "h": (y1 - y0) / H, "hue": p})
     return out
+
+
+def merge(path, ps, groups):
+    """把幾個部件合成一個：groups 是部件編號的分組，例如 [[0], [1, 2]]；組內後面的部件疊在上面"""
+    W, H = Image.open(path).size; out = []
+    for g in groups:
+        cv = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for k in g:
+            p = ps[k]; cv.alpha_composite(p["img"], (round(p["x"] * W), round(p["y"] * H)))
+        x0, y0, x1, y1 = cv.getbbox()
+        out.append({"img": cv.crop((x0, y0, x1, y1)), "x": x0 / W, "y": y0 / H, "w": (x1 - x0) / W, "h": (y1 - y0) / H, "hue": ps[g[0]]["hue"]})
+    return out

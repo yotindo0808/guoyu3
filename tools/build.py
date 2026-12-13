@@ -178,7 +178,10 @@ def build_lesson(lid, key, keep=None):
         f = os.path.join(imgdir, f"{c['c']}.png")
         if not os.path.exists(f): return []
         out = []
-        for p in _parts.split(f):
+        ps = _parts.split(f)
+        pm = (L.get("net", {}).get(c["c"]) or {}).get("pm")   # 老師指定把幾個顏色合成一個部件，如「方」＝亠＋𠃌丿
+        if pm: ps = _parts.merge(f, ps, pm)
+        for p in ps:
             buf = io.BytesIO(); p["img"].save(buf, "WEBP", quality=90, method=6)
             out.append({"u": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(), "x": round(p["x"], 4), "y": round(p["y"], 4), "w": round(p["w"], 4), "h": round(p["h"], 4)})
         return out
