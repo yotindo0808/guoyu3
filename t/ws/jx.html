@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>【測試版】三上句型練習學習單｜快樂學國語</title><meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "Z"; src: url("z.woff2?v=b42f78e9") format("woff2"); }
+@font-face { font-family: "N"; src: url("n.woff2?v=323e8a9e") format("woff2"); }
+:root { --c: #d9822b; --ink: #2b2b2b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #efe9df; color: var(--ink); font-family: "Z", "N", sans-serif; }
+body.nozy, body.nozy * { font-family: "N", sans-serif !important; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4em; align-items: center; padding: .5em .8em; background: #1f5e58; color: #fff; font-family: "N", sans-serif; }
+.bar b { margin-right: .5em; font-size: 1.1em; }
+.bar button { font: inherit; font-family: "N", sans-serif; padding: .3em .8em; border-radius: 999px; border: 2px solid #fff6; background: #ffffff18; color: #fff; cursor: pointer; }
+.bar button.on { background: #fff; color: #1f5e58; border-color: #fff; }
+.bar .sp { flex: 1; }
+.sheets { padding: 1em 0 3em; }
+.sheet { width: 210mm; height: 297mm; overflow: hidden; margin: 0 auto 1.2em; background: #fff; padding: 10mm 12mm 8mm; box-shadow: 0 2px 10px #0002; font-size: 14pt; line-height: 1.45; }
+.pn { font-family: "N", sans-serif; }
+header { display: flex; flex-direction: column; gap: 1mm; border-bottom: 3px solid var(--c); padding-bottom: 2mm; }
+.ttl { font-size: 15pt; } .ttl b { font-size: 17pt; }
+.who { font-size: 12pt; font-family: "N", sans-serif; text-align: right; } .who .nm { display: inline-block; width: 26mm; border-bottom: 1px solid #555; }
+.pats { margin: 2mm 0 1mm; font-size: 12.5pt; }
+.pat { display: inline-block; margin: 0 .35em; padding: 0 .45em; border: 1.5px solid var(--c); border-radius: 8px; color: #8a4a0c; }
+h2 { font-size: 13pt; margin: 2.6mm 0 .8mm; padding-left: .4em; border-left: 6px solid var(--c); font-weight: 700; }
+ol.q { margin: 0; padding-left: 1.6em; }
+ol.q > li { margin: 1mm 0 1.6mm; }
+.bank { display: flex; flex-wrap: wrap; gap: .5em; margin: 0 0 1mm 1.2em; padding: 1mm 3mm; border: 2px dashed #b9a58a; border-radius: 10px; width: max-content; }
+.bank .bw { padding: 0 .3em; }
+.bl { display: inline-block; min-width: 4.2em; height: 1.55em; vertical-align: bottom; margin: 0 .1em; border: 1.5px solid #666; border-radius: 6px; text-align: center; }
+.cards { display: flex; flex-wrap: wrap; gap: .45em; }
+.cd { border: 1.5px solid #8aa9a5; background: #f1f7f6; border-radius: 8px; padding: 0 .4em; }
+.wl { position: relative; height: 1.75em; border-bottom: 1.5px dashed #777; margin-top: .2em; }
+.ex { font-size: 14pt; } .exk { display: inline-block; background: var(--c); color: #fff; border-radius: 6px; padding: 0 .35em; margin-right: .4em; font-size: .85em; }
+.frames { display: flex; gap: 2.5em; margin-top: 1mm; } .frames.n1 { display: block; }
+.frame { white-space: normal; }
+.ansl { min-height: 0; }
+ol.pics > li { display: flex; gap: 4mm; align-items: flex-start; margin-bottom: 2.5mm; }
+.pic { width: 38mm; flex: none; }
+.pr { flex: 1; }
+.pp b { color: #8a4a0c; }
+.hint .hw { display: inline-block; margin: 0 .25em; padding: 0 .4em; border-radius: 8px; background: #fff3d6; border: 1px solid #e8c98a; }
+.ans { visibility: hidden; color: #d12f2f; font-weight: 700; }
+body.key .ans { visibility: visible; }
+.wl .ans { position: absolute; left: .3em; bottom: .05em; white-space: nowrap; }
+.bl .ans { display: inline-block; }
+body:not(.key) .ansl { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; } .bar { display: none; } .sheets { padding: 0; }
+  .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .sheet.off { display: none; }
+}
+.sheet.off { display: none; }
+</style></head><body>
+<div class="bar"><b>三上句型練習學習單</b><button class="lb" data-id="all">全部</button><button class="lb" data-id="7">第七課</button><button class="lb" data-id="8">第八課</button><button class="lb" data-id="9">第九課</button><button class="lb" data-id="10">第十課</button><button class="lb" data-id="11">第十一課</button><button class="lb" data-id="12">第十二課</button><span class="sp"></span><button id="bzy">不要注音</button><button id="bkey">老師版（顯示答案）</button><button id="bpr">🖨 列印</button></div>
+<main class="sheets">
+<section class="sheet" id="ws7">
+<header><div class="ttl">三上國語句型練習　<b>第七課〈淡水小鎮〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat">愈<span class="pn">……</span>愈<span class="pn">……</span></span><span class="pat">是<span class="pn">……，</span>還是<span class="pn">……？</span></span><span class="pat">又<span class="pn">……</span>又<span class="pn">……</span></span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">愈</span><span class="bw">還是</span><span class="bw">又</span></div><ol class='q fill'>
+<li>雨<span class="bl"><span class="ans">愈</span></span>下<span class="bl"><span class="ans">愈</span></span>大<span class="pn">，</span>我們趕快跑回家<span class="pn">。</span></li>
+<li>你想喝果汁<span class="pn">，</span><span class="bl"><span class="ans">還是</span></span>想喝牛奶<span class="pn">？</span></li>
+<li>剛出爐的麵包<span class="bl"><span class="ans">又</span></span>香<span class="bl"><span class="ans">又</span></span>軟<span class="pn">。</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">愈跑</span><span class="cd">小狗</span><span class="cd">愈快<span class="pn">。</span></span></div><div class="wl"><span class="ans">小狗愈跑愈快<span class="pn">。</span></span></div></li>
+<li><div class="cards"><span class="cd">要走路去學校<span class="pn">？</span></span><span class="cd">還是</span><span class="cd">你要坐公車<span class="pn">，</span></span></div><div class="wl"><span class="ans">你要坐公車<span class="pn">，</span>還是要走路去學校<span class="pn">？</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>又硬又圓</div><div class="frames n2"><div class="frame">又<span class="pn">〔　　〕</span>又<span class="pn">〔　　〕</span></div><div class="frame">又<span class="pn">〔　　〕</span>又<span class="pn">〔　　〕</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>又大又紅<span class="pn">、</span>又香又甜</span></div></li>
+<li><div class="ex"><span class="exk">例</span>阿婆的鐵蛋<span class="pn">，</span>愈嚼愈香<span class="pn">。</span></div><div class="frames n1"><div class="frame"><span class="pn">＿＿＿＿＿＿，</span>愈<span class="pn">＿＿＿</span>愈<span class="pn">＿＿＿。</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>這首歌<span class="pn">，</span>愈聽愈好聽<span class="pn">。</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="120" y="70" font-size="70" text-anchor="middle">🪁</text><text x="90" y="175" font-size="56" text-anchor="middle">🧒</text><text x="240" y="60" font-size="40" text-anchor="middle">☁️</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>愈<span class="pn">……</span>愈<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">風箏</span><span class="hw">飛</span><span class="hw">高</span></div><div class="wl"><span class="ans">風箏愈飛愈高<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="90" y="140" font-size="70" text-anchor="middle">🐱</text><text x="160" y="90" font-size="40" text-anchor="middle">❓</text><text x="230" y="140" font-size="70" text-anchor="middle">🐶</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>是<span class="pn">……，</span>還是<span class="pn">……？</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">喜歡</span><span class="hw">小貓</span><span class="hw">小狗</span></div><div class="wl"><span class="ans">你喜歡小貓<span class="pn">，</span>還是喜歡小狗<span class="pn">？</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+<section class="sheet" id="ws8">
+<header><div class="ttl">三上國語句型練習　<b>第八課〈安平古堡參觀記〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat">雖然<span class="pn">……</span>還是<span class="pn">……</span></span><span class="pat">有<span class="pn">……，</span>有<span class="pn">……，</span>還有<span class="pn">……</span></span><span class="pat"><span class="pn">〔　〕</span>的<span class="pn">〔　〕</span></span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">雖然</span><span class="bw">還是</span><span class="bw">有</span><span class="bw">還有</span></div><ol class='q fill'>
+<li><span class="bl"><span class="ans">雖然</span></span>外面很冷<span class="pn">，</span>弟弟󠇡<span class="bl"><span class="ans">還是</span></span>想去公園玩<span class="pn">。</span></li>
+<li>水果攤上有香蕉<span class="pn">，</span><span class="bl"><span class="ans">有</span></span>蘋果<span class="pn">，</span><span class="bl"><span class="ans">還有</span></span>葡萄󠇡<span class="pn">。</span></li>
+<li><span class="bl"><span class="ans">雖然</span></span>這一󠇢題很難<span class="pn">，</span>我<span class="bl"><span class="ans">還是</span></span>把它寫完了<span class="pn">。</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">他還是</span><span class="cd">雖然</span><span class="cd">照常去上學<span class="pn">。</span></span><span class="cd">弟弟󠇡有點咳嗽<span class="pn">，</span></span></div><div class="wl"><span class="ans">雖然弟弟󠇡有點咳嗽<span class="pn">，</span>他還是照常去上學<span class="pn">。</span></span></div></li>
+<li><div class="cards"><span class="cd">還有一󠇢本故事書<span class="pn">。</span></span><span class="cd">書包裡有鉛筆<span class="pn">，</span></span><span class="cd">有橡皮擦<span class="pn">，</span></span></div><div class="wl"><span class="ans">書包裡有鉛筆<span class="pn">，</span>有橡皮擦<span class="pn">，</span>還有一󠇢本故事書<span class="pn">。</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>古老的城牆</div><div class="frames n2"><div class="frame"><span class="pn">〔　　　〕</span>的<span class="pn">〔　　　〕</span></div><div class="frame"><span class="pn">〔　　　〕</span>的<span class="pn">〔　　　〕</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>高大的樹木<span class="pn">、</span>熱鬧的街道</span></div></li>
+<li><div class="ex"><span class="exk">例</span>雖然天氣很熱<span class="pn">，</span>大家還是認真練球<span class="pn">。</span></div><div class="frames n1"><div class="frame">雖然<span class="pn">＿＿＿＿＿＿，＿＿＿</span>還是<span class="pn">＿＿＿＿＿＿。</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>雖然肚子󠇡很餓<span class="pn">，</span>我還是先把功課寫完<span class="pn">。</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="90" y="70" font-size="60" text-anchor="middle">🌧️</text><text x="170" y="120" font-size="60" text-anchor="middle">☂️</text><text x="240" y="160" font-size="46" text-anchor="middle">🎒</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>雖然<span class="pn">……</span>還是<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">下大雨</span><span class="hw">去上學</span></div><div class="wl"><span class="ans">雖然下大雨<span class="pn">，</span>我還是準時去上學<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="70" y="160" font-size="56" text-anchor="middle">🧺</text><text x="140" y="150" font-size="46" text-anchor="middle">🥪</text><text x="200" y="150" font-size="46" text-anchor="middle">🧃</text><text x="260" y="150" font-size="46" text-anchor="middle">🍎</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>有<span class="pn">……，</span>有<span class="pn">……，</span>還有<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">籃子󠇡</span><span class="hw">三明治</span><span class="hw">果汁</span><span class="hw">蘋果</span></div><div class="wl"><span class="ans">籃子󠇡裡有三明治<span class="pn">，</span>有果汁<span class="pn">，</span>還有蘋果<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+<section class="sheet" id="ws9">
+<header><div class="ttl">三上國語句型練習　<b>第九課〈馬太鞍的巴拉告〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat">不󠇡是<span class="pn">……</span>而是<span class="pn">……</span></span><span class="pat">因為󠇡<span class="pn">……</span>所以<span class="pn">……</span></span><span class="pat">只要<span class="pn">……</span>就<span class="pn">……</span></span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">不󠇡是</span><span class="bw">而是</span><span class="bw">因為󠇡</span><span class="bw">所以</span><span class="bw">只要</span><span class="bw">就</span></div><ol class='q fill'>
+<li>這幅畫<span class="bl"><span class="ans">不󠇡是</span></span>爸爸󠇡畫的<span class="pn">，</span><span class="bl"><span class="ans">而是</span></span>姐姐畫的<span class="pn">。</span></li>
+<li><span class="bl"><span class="ans">因為󠇡</span></span>忘了帶傘<span class="pn">，</span><span class="bl"><span class="ans">所以</span></span>他全身都溼了<span class="pn">。</span></li>
+<li><span class="bl"><span class="ans">只要</span></span>多練習<span class="pn">，</span><span class="bl"><span class="ans">就</span></span>會越來越進步<span class="pn">。</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">而是</span><span class="cd">這朵花</span><span class="cd">我自己種󠇡的<span class="pn">。</span></span><span class="cd">不󠇡是買的<span class="pn">，</span></span></div><div class="wl"><span class="ans">這朵花不󠇡是買的<span class="pn">，</span>而是我自己種󠇡的<span class="pn">。</span></span></div></li>
+<li><div class="cards"><span class="cd">大家都去游泳<span class="pn">。</span></span><span class="cd">因為󠇡</span><span class="cd">所以</span><span class="cd">天氣很熱<span class="pn">，</span></span></div><div class="wl"><span class="ans">因為󠇡天氣很熱<span class="pn">，</span>所以大家都去游泳<span class="pn">。</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>最美麗的花園</div><div class="frames n2"><div class="frame">最<span class="pn">〔　　〕</span>的<span class="pn">〔　　〕</span></div><div class="frame">最<span class="pn">〔　　〕</span>的<span class="pn">〔　　〕</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>最好吃的點心<span class="pn">、</span>最高大的樹</span></div></li>
+<li><div class="ex"><span class="exk">例</span>他不󠇡是不想去<span class="pn">，</span>而是生病了<span class="pn">。</span></div><div class="frames n1"><div class="frame"><span class="pn">＿＿＿</span>不󠇡是<span class="pn">＿＿＿＿＿，</span>而是<span class="pn">＿＿＿＿＿。</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>妹妹󠇡不󠇡是在哭<span class="pn">，</span>而是在笑<span class="pn">。</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="80" y="70" font-size="60" text-anchor="middle">☀️</text><text x="180" y="150" font-size="70" text-anchor="middle">🛏️</text><text x="260" y="90" font-size="44" text-anchor="middle">😊</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>因為󠇡<span class="pn">……</span>所以<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">太陽很大</span><span class="hw">晒棉被</span></div><div class="wl"><span class="ans">因為󠇡今天太陽很大<span class="pn">，</span>所以媽媽󠇡把棉被拿出來晒<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="110" y="150" font-size="80" text-anchor="middle">🎂</text><text x="220" y="150" font-size="70" text-anchor="middle">👩</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>不󠇡是<span class="pn">……</span>而是<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">蛋糕</span><span class="hw">買的</span><span class="hw">媽媽󠇡做的</span></div><div class="wl"><span class="ans">這個蛋糕不󠇡是買的<span class="pn">，</span>而是媽媽󠇡做的<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+<section class="sheet" id="ws10">
+<header><div class="ttl">三上國語句型練習　<b>第十課〈狐狸的故事〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat">動作<span class="pn">＋</span>表情<span class="pn">＋</span>說</span><span class="pat"><span class="pn">……</span>又<span class="pn">……</span></span><span class="pat">來不及</span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">又</span><span class="bw">來不及</span><span class="bw">笑嘻嘻</span><span class="bw">垂頭喪󠇡氣</span></div><ol class='q fill'>
+<li>媽媽󠇡溫柔<span class="bl"><span class="ans">又</span></span>漂亮<span class="pn">。</span></li>
+<li>他起床太晚<span class="pn">，</span><span class="bl"><span class="ans">來不及</span></span>吃早餐<span class="pn">。</span></li>
+<li>妹妹󠇡拍著手<span class="pn">，</span><span class="bl"><span class="ans">笑嘻嘻</span></span>的說<span class="pn">：「</span>我贏了<span class="pn">！」</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">笑嘻嘻的說<span class="pn">：</span></span><span class="cd"><span class="pn">「</span>我們去公園玩<span class="pn">！」</span></span><span class="cd">弟弟󠇡</span><span class="cd">拍著手<span class="pn">，</span></span></div><div class="wl"><span class="ans">弟弟󠇡拍著手<span class="pn">，</span>笑嘻嘻的說<span class="pn">：「</span>我們去公園玩<span class="pn">！」</span></span></div></li>
+<li><div class="cards"><span class="cd">來不及</span><span class="cd">我</span><span class="cd">公車開走了<span class="pn">，</span></span><span class="cd">坐上車<span class="pn">。</span></span></div><div class="wl"><span class="ans">公車開走了<span class="pn">，</span>我來不及坐上車<span class="pn">。</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>開心的說</div><div class="frames n2"><div class="frame"><span class="pn">〔　　　〕</span>的說</div><div class="frame"><span class="pn">〔　　　〕</span>的說</div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>大聲的說<span class="pn">、</span>小聲的說</span></div></li>
+<li><div class="ex"><span class="exk">例</span>狐狸高舉著雙手<span class="pn">，</span>眉開眼笑的說<span class="pn">：「</span>烏鴉呀󠇡<span class="pn">！</span>您真美麗<span class="pn">！」</span></div><div class="frames n1"><div class="frame">誰<span class="pn">＿＿＿＿＋</span>動作<span class="pn">＿＿＿＿＿＿，＋</span>表情<span class="pn">＿＿＿＿</span>的說<span class="pn">：「＿＿＿＿＿＿」</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>爸爸󠇡張開雙手<span class="pn">，</span>笑嘻嘻的說<span class="pn">：「</span>歡迎回家<span class="pn">！」</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="110" y="150" font-size="80" text-anchor="middle">👦</text><text x="200" y="175" font-size="44" text-anchor="middle">🍦</text><text x="140" y="90" font-size="28" text-anchor="middle">💧</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>動作<span class="pn">＋</span>表情<span class="pn">＋</span>說</b></div><div class="hint">提示<span class="pn">：</span><span class="hw">哥哥󠇡</span><span class="hw">低著頭</span><span class="hw">垂頭喪󠇡氣</span></div><div class="wl"><span class="ans">哥哥󠇡低著頭<span class="pn">，</span>垂頭喪󠇡氣的說<span class="pn">：「</span>我的冰淇淋掉了<span class="pn">。」</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="90" y="150" font-size="70" text-anchor="middle">🏃</text><text x="220" y="140" font-size="80" text-anchor="middle">🚌</text><text x="280" y="140" font-size="36" text-anchor="middle">💨</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>來不及</b></div><div class="hint">提示<span class="pn">：</span><span class="hw">跑</span><span class="hw">公車</span></div><div class="wl"><span class="ans">我跑得󠇡太慢<span class="pn">，</span>來不及坐上公車<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+<section class="sheet" id="ws11">
+<header><div class="ttl">三上國語句型練習　<b>第十一󠇡課〈巨人的花園〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat"><span class="pn">……，</span>免得󠇡<span class="pn">……</span></span><span class="pat"><span class="pn">……</span>過的地方<span class="pn">，……</span>了</span><span class="pat">自從<span class="pn">……</span></span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">免得󠇡</span><span class="bw">自從</span><span class="bw">過的地方</span></div><ol class='q fill'>
+<li>出門要穿外套<span class="pn">，</span><span class="bl"><span class="ans">免得󠇡</span></span>著󠇣涼<span class="pn">。</span></li>
+<li><span class="bl"><span class="ans">自從</span></span>學會游泳<span class="pn">，</span>我每個週末都想去泳池<span class="pn">。</span></li>
+<li>春風吹<span class="bl"><span class="ans">過的地方</span></span><span class="pn">，</span>花都開了<span class="pn">。</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">免得󠇡</span><span class="cd">上課遲到<span class="pn">。</span></span><span class="cd">我們早點出門<span class="pn">，</span></span></div><div class="wl"><span class="ans">我們早點出門<span class="pn">，</span>免得󠇡上課遲到<span class="pn">。</span></span></div></li>
+<li><div class="cards"><span class="cd">自從</span><span class="cd">家裡</span><span class="cd">變得󠇡好熱鬧<span class="pn">。</span></span><span class="cd">養了小貓<span class="pn">，</span></span></div><div class="wl"><span class="ans">自從養了小貓<span class="pn">，</span>家裡變得󠇡好熱鬧<span class="pn">。</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>顯得󠇡特別漫長</div><div class="frames n2"><div class="frame">顯得󠇡特別<span class="pn">〔　　　〕</span></div><div class="frame">顯得󠇡特別<span class="pn">〔　　　〕</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>顯得󠇡特別安靜<span class="pn">、</span>顯得󠇡特別開心</span></div></li>
+<li><div class="ex"><span class="exk">例</span>小鳥飛過的地方<span class="pn">，</span>響起了歌聲<span class="pn">。</span></div><div class="frames n1"><div class="frame"><span class="pn">＿＿＿＿</span>過的地方<span class="pn">，＿＿＿＿＿＿</span>了<span class="pn">。</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>大雨下過的地方<span class="pn">，</span>草地變綠了<span class="pn">。</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="110" y="140" font-size="70" text-anchor="middle">🪥</text><text x="220" y="140" font-size="70" text-anchor="middle">🦷</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b><span class="pn">……，</span>免得󠇡<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">刷牙</span><span class="hw">蛀牙</span></div><div class="wl"><span class="ans">睡前要刷牙<span class="pn">，</span>免得󠇡蛀牙<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="80" y="160" font-size="50" text-anchor="middle">🌱</text><text x="150" y="160" font-size="56" text-anchor="middle">🧒</text><text x="220" y="150" font-size="50" text-anchor="middle">🌷</text><text x="270" y="160" font-size="40" text-anchor="middle">🌼</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>自從<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">種󠇡了花</span><span class="hw">花園</span><span class="hw">漂亮</span></div><div class="wl"><span class="ans">自從我們種󠇡了花<span class="pn">，</span>花園變得󠇡好漂亮<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+<section class="sheet" id="ws12">
+<header><div class="ttl">三上國語句型練習　<b>第十二課〈模仿貓〉</b></div><div class="who">（　）年（　）班　座號（　　）　姓名：<span class="nm"></span></div></header>
+<div class="pats">本課句型<span class="pn">：</span><span class="pat">只要<span class="pn">……</span>就<span class="pn">……</span></span><span class="pat"><span class="pn">……</span>得󠇡像<span class="pn">……</span></span><span class="pat">要是<span class="pn">……</span>就好了</span></div>
+<h2>一<span class="pn">、</span>選詞填空󠇡<span class="pn">：</span>從框框裡選出適合的詞語<span class="pn">，</span>填在<span class="pn">（　）</span>裡<span class="pn">。</span></h2>
+<div class="bank"><span class="bw">只要</span><span class="bw">就</span><span class="bw">得󠇡像</span><span class="bw">要是</span><span class="bw">就好了</span></div><ol class='q fill'>
+<li><span class="bl"><span class="ans">只要</span></span>每天澆水<span class="pn">，</span>花<span class="bl"><span class="ans">就</span></span>會長󠇡得󠇡很好<span class="pn">。</span></li>
+<li>弟弟󠇡的臉紅<span class="bl"><span class="ans">得󠇡像</span></span>蘋果<span class="pn">。</span></li>
+<li><span class="bl"><span class="ans">要是</span></span>明天放假<span class="bl"><span class="ans">就好了</span></span><span class="pn">！</span></li>
+</ol>
+<h2>二<span class="pn">、</span>句子󠇡重組<span class="pn">：</span>把語詞排成通順的句子󠇡<span class="pn">，</span>寫在線上<span class="pn">。</span></h2><ol class="q ord">
+<li><div class="cards"><span class="cd">就能</span><span class="cd">只要</span><span class="cd">跑得󠇡更快<span class="pn">。</span></span><span class="cd">認真練習<span class="pn">，</span></span></div><div class="wl"><span class="ans">只要認真練習<span class="pn">，</span>就能跑得󠇡更快<span class="pn">。</span></span></div></li>
+<li><div class="cards"><span class="cd">就好了<span class="pn">！</span></span><span class="cd">要是</span><span class="cd">我也有翅膀</span></div><div class="wl"><span class="ans">要是我也有翅膀就好了<span class="pn">！</span></span></div></li>
+</ol>
+<h2>三<span class="pn">、</span>照樣寫短語<span class="pn">、</span>句子󠇡<span class="pn">。</span></h2><ol class="q copy">
+<li><div class="ex"><span class="exk">例</span>溼答󠇡答󠇡</div><div class="frames n2"><div class="frame"><span class="pn">〔　　〕</span>答󠇡答󠇡</div><div class="frame"><span class="pn">〔　　〕</span>答󠇡答󠇡</div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>黏答󠇡答󠇡<span class="pn">、</span>滴答󠇡答󠇡</span></div></li>
+<li><div class="ex"><span class="exk">例</span>果實硬得󠇡像石頭󠇡<span class="pn">。</span></div><div class="frames n1"><div class="frame"><span class="pn">＿＿＿＿＿＿</span>得󠇡像<span class="pn">＿＿＿＿＿＿。</span></div></div><div class="ansl"><span class="ans">參考<span class="pn">：</span>我的手冰得󠇡像冰塊<span class="pn">。</span></span></div></li>
+</ol>
+<h2>四<span class="pn">、</span>看圖造句<span class="pn">：</span>用指定的句型和提示詞<span class="pn">，</span>寫一󠇡個句子󠇡<span class="pn">。</span></h2><ol class="q pics">
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="100" y="140" font-size="70" text-anchor="middle">✋</text><text x="210" y="140" font-size="70" text-anchor="middle">🧊</text><text x="270" y="60" font-size="34" text-anchor="middle">❄️</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b><span class="pn">……</span>得󠇡像<span class="pn">……</span></b></div><div class="hint">提示<span class="pn">：</span><span class="hw">手</span><span class="hw">冰</span><span class="hw">冰塊</span></div><div class="wl"><span class="ans">我的手冰得󠇡像冰塊<span class="pn">。</span></span></div><div class="wl"></div></div></li>
+<li><svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/><text x="90" y="160" font-size="70" text-anchor="middle">🧒</text><text x="200" y="90" font-size="70" text-anchor="middle">💭</text><text x="202" y="98" font-size="34" text-anchor="middle">🐦</text><text x="280" y="50" font-size="30" text-anchor="middle">☁️</text></svg><div class="pr"><div class="pp">句型<span class="pn">：</span><b>要是<span class="pn">……</span>就好了</b></div><div class="hint">提示<span class="pn">：</span><span class="hw">會飛</span><span class="hw">天空</span></div><div class="wl"><span class="ans">要是我也會飛上天空就好了<span class="pn">！</span></span></div><div class="wl"></div></div></li>
+</ol></section>
+</main>
+<script>
+const B = document.body, S = [...document.querySelectorAll('.sheet')];
+const pick = id => { document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  S.forEach(s => s.classList.toggle('off', id !== 'all' && s.id !== 'ws' + id)); history.replaceState(null, '', '#' + id); };
+document.querySelectorAll('.lb').forEach(b => b.onclick = () => pick(b.dataset.id));
+const tg = (id, cls) => { const b = document.getElementById(id); b.onclick = () => { B.classList.toggle(cls); b.classList.toggle('on'); }; };
+tg('bzy', 'nozy'); tg('bkey', 'key');
+document.getElementById('bpr').onclick = () => print();
+pick((location.hash || '#all').slice(1));
+</script></body></html>
