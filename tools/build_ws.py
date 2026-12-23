@@ -75,6 +75,9 @@ def sheet(L):
     h.append(f'<header><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b></div>'
              f'<div class="who">{P("（　）年（　）班　座號（　　）　姓名：")}<span class="nm"></span></div></header>')
     h.append(f'<div class="pats">{Z("本課句型：")}' + "".join(f'<span class="pat">{Z(p)}</span>' for p in L["pats"]) + "</div>")
+    def newpage(n):
+        h.append("</section>")
+        h.append(f'<section class="sheet p{n}" id="ws{L["id"]}-{n}"><header class="h2"><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b>　{P(f"（{n}）")}</div></header>')
     # 一、選詞填空
     F = L["fill"]
     h.append(f'<h2>{Z("一、選詞填空：選出適合的詞語，填在（　）裡。")}</h2>')
@@ -83,28 +86,36 @@ def sheet(L):
     h.append("</ol>")
     # 二、照樣寫短語
     def copy_item(c, num=False):
+        ex = f'<div class="ex"><span class="exk">{Z("例")}</span>{Z(c["ex"])}</div>'
+        key = f'<div class="ansl"><span class="ans">{Z("參考：" + c["ans"])}</span></div>'
+        if c.get("prac"):   # 短語：先說策略，再看圖、從詞庫選字寫
+            rows = "".join(f'<div class="pr2"><span class="pe">{x["e"]}</span><div class="prb"><div class="pq">{Z(x["q"])}'
+                           f'<span class="pbank">' + "".join(f'<span class="hw">{Z(w)}</span>' for w in x["bank"]) + "</span></div>"
+                           f'<div class="frame">{frame_html(x["frame"])}</div></div></div>' for x in c["prac"])
+            return ex + f'<div class="tip">💡 {Z(c["tip"])}</div><div class="frames">{key}{rows}</div>'
         fr = "".join(f'<div class="frame">{frame_html(c["frame"])}</div>' for _ in range(c["n"]))
-        return (f'<div class="ex"><span class="exk">{Z("例")}</span>{Z(c["ex"])}</div>'
-                f'<div class="frames n{c["n"]}"><div class="ansl"><span class="ans">{Z("參考：" + c["ans"])}</span></div>{fr}</div>')
+        hint = (f'<div class="hint">{Z("第一句可以用：")}' + "".join(f'<span class="hw">{Z(w)}</span>' for w in c["hint"]) + "</div>") if c.get("hint") else ""
+        return ex + hint + f'<div class="frames n{c["n"]}">{key}{fr}</div>'
     ph = [c for c in L["copy"] if c["kind"] == "短語"]; se = [c for c in L["copy"] if c["kind"] == "句子"]
     h.append(f'<h2>{Z("二、照樣寫短語。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in ph) + "</div>")
+    newpage(2)
     # 三、句子重組
     h.append(f'<h2>{Z("三、句子重組：把語詞排成通順的句子，寫在線上。")}</h2><ol class="q ord">')
     for o in L["ord"]:
         h.append('<li><div class="cards">' + "".join(f'<span class="cd">{Z(c)}</span>' for c in o["cards"]) + "</div>"
                  f'<div class="wl"><span class="ans">{Z(o["ans"])}</span></div><div class="wl"></div></li>')
-    h.append("</ol></section>")
-    # 第二頁（印在背面）
-    h.append(f'<section class="sheet p2" id="ws{L["id"]}b"><header class="h2"><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b>　{P("（第二頁）")}</div></header>')
+    h.append("</ol>")
     # 四、照樣寫句子
     h.append(f'<h2>{Z("四、照樣寫句子。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in se) + "</div>")
+    newpage(3)
     # 四、看圖造句
     h.append(f'<h2>{Z("五、看圖造句：用指定的句型和提示詞，寫一個句子。")}</h2><ol class="q pics">')
     for p in L["pic"]:
         h.append(f'<li>{pic_svg(p["pic"])}<div class="pr"><div class="pp">{Z("句型：")}<b>{Z(p["pat"])}</b></div>'
                  f'<div class="hint">{Z("提示：")}' + "".join(f'<span class="hw">{Z(w)}</span>' for w in p["hint"]) + "</div>"
-                 f'<div class="wl"><span class="ans">{Z(p["ans"])}</span></div><div class="wl"></div><div class="wl"></div></div></li>')
+                 f'<div class="wl"><span class="ans">{Z(p["ans"])}</span></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div></li>')
     h.append("</ol></section>")
+    h.append(f'<section class="sheet blank" id="ws{L["id"]}-4"></section>')   # 雙面列印：第四面留白，下一課從新的一張開始
     return "\n".join(h)
 
 
@@ -121,7 +132,7 @@ body.nozy, body.nozy * { font-family: "N", sans-serif !important; }
 .bar button.on { background: #fff; color: #1f5e58; border-color: #fff; }
 .bar .sp { flex: 1; }
 .sheets { padding: 1em 0 3em; }
-.sheet { width: 210mm; height: 297mm; overflow: hidden; margin: 0 auto 1.2em; background: #fff; padding: 12mm 14mm 10mm; box-shadow: 0 2px 10px #0002; font-size: 16pt; line-height: 1.6; }
+.sheet { width: 210mm; height: 297mm; overflow: hidden; margin: 0 auto 1.2em; background: #fff; padding: 12mm 14mm 10mm; box-shadow: 0 2px 10px #0002; font-size: 17pt; line-height: 1.6; }
 .pn { font-family: "N", sans-serif; }
 header { display: flex; flex-direction: column; gap: 1mm; border-bottom: 3px solid var(--c); padding-bottom: 2mm; }
 .ttl { font-size: 15pt; } .ttl b { font-size: 17pt; }
@@ -142,14 +153,17 @@ ol.q > li { margin: 2mm 0 4mm; }
 .frames { display: flex; flex-direction: column; gap: 4mm; margin-top: 3mm; }
 .fb { display: inline-block; height: 2.3em; vertical-align: middle; border-bottom: 1.8px solid #555; margin: 0 .15em; }
 .frame { line-height: 2.6; }
-.frames.n2 { flex-direction: row; flex-wrap: wrap; gap: 1mm 3em; }
+.tip { margin: 1.5mm 0 1mm .2em; padding: 1.5mm 3mm; background: #fff7e6; border-radius: 8px; font-size: 13pt; line-height: 1.5; }
+.pr2 { display: flex; gap: 3mm; align-items: center; margin: 1mm 0; }
+.pe { font-size: 30pt; line-height: 1; width: 1.3em; text-align: center; }
+.prb { flex: 1; } .pq { font-size: 13pt; } .pbank { margin-left: .5em; } .pbank .hw { font-size: 12.5pt; }
 .frame { white-space: normal; }
 .ansl { min-height: 0; }
-ol.pics > li { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 6mm; }
-.pic { width: 52mm; flex: none; }
+ol.pics > li { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 12mm; }
+.pic { width: 70mm; flex: none; }
 .pr { flex: 1; }
 .pp b { color: #8a4a0c; }
-.hint .hw { display: inline-block; margin: 0 .25em; padding: 0 .4em; border-radius: 8px; background: #fff3d6; border: 1px solid #e8c98a; }
+.hint .hw, .pbank .hw { display: inline-block; margin: 0 .25em; padding: 0 .4em; border-radius: 8px; background: #fff3d6; border: 1px solid #e8c98a; }
 .ans { visibility: hidden; color: #d12f2f; font-weight: 700; }
 body.key .ans { visibility: visible; }
 .wl .ans { position: absolute; left: .3em; right: .3em; bottom: .15em; }
@@ -163,12 +177,14 @@ body.key .ans { visibility: visible; }
   .sheet.off { display: none; }
 }
 .sheet.off { display: none; }
+.sheet.blank { display: none; }
+@media print { body.all .sheet.blank { display: block; } }
 """
 
 JS = """
 const B = document.body, S = [...document.querySelectorAll('.sheet')];
 const pick = id => { document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  S.forEach(s => s.classList.toggle('off', id !== 'all' && s.id !== 'ws' + id && s.id !== 'ws' + id + 'b')); history.replaceState(null, '', '#' + id); };
+  S.forEach(s => s.classList.toggle('off', id !== 'all' && s.id !== 'ws' + id && !s.id.startsWith('ws' + id + '-'))); B.classList.toggle('all', id === 'all'); history.replaceState(null, '', '#' + id); };
 document.querySelectorAll('.lb').forEach(b => b.onclick = () => pick(b.dataset.id));
 const tg = (id, cls) => { const b = document.getElementById(id); b.onclick = () => { B.classList.toggle(cls); b.classList.toggle('on'); }; };
 tg('bzy', 'nozy'); tg('bkey', 'key');
