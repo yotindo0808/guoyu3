@@ -49,13 +49,22 @@ def blankify(t, cls="bl"):
     out, last = "", 0
     for m in re.finditer(r"\{([^}]*)\}", t):
         out += Z(t[last:m.start()]); ans = m.group(1)
-        out += f'<span class="{cls}"><span class="ans">{Z(ans)}</span></span>'; last = m.end()
+        out += f'<span class="{cls}" style="min-width:{max(4.5, len(ans) * 2.1):.1f}em"><span class="ans">{Z(ans)}</span></span>'; last = m.end()
     return out + Z(t[last:])
 
 
 def pic_svg(items):
     body = "".join(f'<text x="{x}" y="{y}" font-size="{z}" text-anchor="middle">{e}</text>' for e, x, y, z in items)
     return f'<svg class="pic" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="200" rx="16" fill="#fff8ef" stroke="#e8c9a3" stroke-width="3"/>{body}</svg>'
+
+
+def frame_html(t):
+    """照樣寫的格式：「＿＿＿」換成夠寬夠高的書寫格（一個＿約兩個字寬）"""
+    out, last = "", 0
+    for m in re.finditer(r"＿+", t):
+        out += Z(t[last:m.start()]); out += f'<span class="fb" style="width:{max(3, len(m.group(0)) * 1.9):.1f}em"></span>'; last = m.end()
+    out += Z(t[last:])
+    return re.sub(r"〔(　+)〕", lambda m: f'〔<span class="fb" style="width:{max(3.5, len(m.group(1)) * 1.3):.1f}em"></span>〕', out)
 
 
 def lines(n): return "".join('<div class="wl"></div>' for _ in range(n))
@@ -68,29 +77,33 @@ def sheet(L):
     h.append(f'<div class="pats">{Z("本課句型：")}' + "".join(f'<span class="pat">{Z(p)}</span>' for p in L["pats"]) + "</div>")
     # 一、選詞填空
     F = L["fill"]
-    h.append(f'<h2>{Z("一、選詞填空：從框框裡選出適合的詞語，填在（　）裡。")}</h2>')
+    h.append(f'<h2>{Z("一、選詞填空：選出適合的詞語，填在（　）裡。")}</h2>')
     h.append('<div class="bank">' + "".join(f'<span class="bw">{Z(w)}</span>' for w in F["bank"]) + "</div><ol class='q fill'>")
     h += [f"<li>{blankify(t)}</li>" for t in F["items"]]
     h.append("</ol>")
-    # 二、句子重組
-    h.append(f'<h2>{Z("二、句子重組：把語詞排成通順的句子，寫在線上。")}</h2><ol class="q ord">')
+    # 二、照樣寫短語
+    def copy_item(c, num=False):
+        fr = "".join(f'<div class="frame">{frame_html(c["frame"])}</div>' for _ in range(c["n"]))
+        return (f'<div class="ex"><span class="exk">{Z("例")}</span>{Z(c["ex"])}</div>'
+                f'<div class="frames n{c["n"]}"><div class="ansl"><span class="ans">{Z("參考：" + c["ans"])}</span></div>{fr}</div>')
+    ph = [c for c in L["copy"] if c["kind"] == "短語"]; se = [c for c in L["copy"] if c["kind"] == "句子"]
+    h.append(f'<h2>{Z("二、照樣寫短語。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in ph) + "</div>")
+    # 三、句子重組
+    h.append(f'<h2>{Z("三、句子重組：把語詞排成通順的句子，寫在線上。")}</h2><ol class="q ord">')
     for o in L["ord"]:
         h.append('<li><div class="cards">' + "".join(f'<span class="cd">{Z(c)}</span>' for c in o["cards"]) + "</div>"
-                 f'<div class="wl"><span class="ans">{Z(o["ans"])}</span></div></li>')
-    h.append("</ol>")
-    # 三、照樣寫
-    h.append(f'<h2>{Z("三、照樣寫短語、句子。")}</h2><ol class="q copy">')
-    for c in L["copy"]:
-        fr = "".join(f'<div class="frame">{Z(c["frame"])}</div>' for _ in range(c["n"]))
-        h.append(f'<li><div class="ex"><span class="exk">{Z("例")}</span>{Z(c["ex"])}</div><div class="frames n{c["n"]}">{fr}</div>'
-                 f'<div class="ansl"><span class="ans">{Z("參考：" + c["ans"])}</span></div></li>')
-    h.append("</ol>")
+                 f'<div class="wl"><span class="ans">{Z(o["ans"])}</span></div><div class="wl"></div></li>')
+    h.append("</ol></section>")
+    # 第二頁（印在背面）
+    h.append(f'<section class="sheet p2" id="ws{L["id"]}b"><header class="h2"><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b>　{P("（第二頁）")}</div></header>')
+    # 四、照樣寫句子
+    h.append(f'<h2>{Z("四、照樣寫句子。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in se) + "</div>")
     # 四、看圖造句
-    h.append(f'<h2>{Z("四、看圖造句：用指定的句型和提示詞，寫一個句子。")}</h2><ol class="q pics">')
+    h.append(f'<h2>{Z("五、看圖造句：用指定的句型和提示詞，寫一個句子。")}</h2><ol class="q pics">')
     for p in L["pic"]:
         h.append(f'<li>{pic_svg(p["pic"])}<div class="pr"><div class="pp">{Z("句型：")}<b>{Z(p["pat"])}</b></div>'
                  f'<div class="hint">{Z("提示：")}' + "".join(f'<span class="hw">{Z(w)}</span>' for w in p["hint"]) + "</div>"
-                 f'<div class="wl"><span class="ans">{Z(p["ans"])}</span></div><div class="wl"></div></div></li>')
+                 f'<div class="wl"><span class="ans">{Z(p["ans"])}</span></div><div class="wl"></div><div class="wl"></div></div></li>')
     h.append("</ol></section>")
     return "\n".join(h)
 
@@ -108,36 +121,41 @@ body.nozy, body.nozy * { font-family: "N", sans-serif !important; }
 .bar button.on { background: #fff; color: #1f5e58; border-color: #fff; }
 .bar .sp { flex: 1; }
 .sheets { padding: 1em 0 3em; }
-.sheet { width: 210mm; height: 297mm; overflow: hidden; margin: 0 auto 1.2em; background: #fff; padding: 10mm 12mm 8mm; box-shadow: 0 2px 10px #0002; font-size: 14pt; line-height: 1.45; }
+.sheet { width: 210mm; height: 297mm; overflow: hidden; margin: 0 auto 1.2em; background: #fff; padding: 12mm 14mm 10mm; box-shadow: 0 2px 10px #0002; font-size: 16pt; line-height: 1.6; }
 .pn { font-family: "N", sans-serif; }
 header { display: flex; flex-direction: column; gap: 1mm; border-bottom: 3px solid var(--c); padding-bottom: 2mm; }
 .ttl { font-size: 15pt; } .ttl b { font-size: 17pt; }
 .who { font-size: 12pt; font-family: "N", sans-serif; text-align: right; } .who .nm { display: inline-block; width: 26mm; border-bottom: 1px solid #555; }
-.pats { margin: 2mm 0 1mm; font-size: 12.5pt; }
-.pat { display: inline-block; margin: 0 .35em; padding: 0 .45em; border: 1.5px solid var(--c); border-radius: 8px; color: #8a4a0c; }
-h2 { font-size: 13pt; margin: 2.6mm 0 .8mm; padding-left: .4em; border-left: 6px solid var(--c); font-weight: 700; }
+.pats { margin: 2mm 0 1mm; font-size: 11.5pt; white-space: nowrap; }
+.pat { display: inline-block; margin: 0 .2em; padding: 0 .35em; border: 1.5px solid var(--c); border-radius: 8px; color: #8a4a0c; }
+h2 { font-size: 14.5pt; margin: 5mm 0 2mm; padding-left: .4em; border-left: 6px solid var(--c); font-weight: 700; }
 ol.q { margin: 0; padding-left: 1.6em; }
-ol.q > li { margin: 1mm 0 1.6mm; }
+div.q { padding-left: .6em; }
+ol.q > li { margin: 2mm 0 4mm; }
 .bank { display: flex; flex-wrap: wrap; gap: .5em; margin: 0 0 1mm 1.2em; padding: 1mm 3mm; border: 2px dashed #b9a58a; border-radius: 10px; width: max-content; }
 .bank .bw { padding: 0 .3em; }
-.bl { display: inline-block; min-width: 4.2em; height: 1.55em; vertical-align: bottom; margin: 0 .1em; border: 1.5px solid #666; border-radius: 6px; text-align: center; }
-.cards { display: flex; flex-wrap: wrap; gap: .45em; }
+.bl { display: inline-block; height: 2.1em; line-height: 2.1em; vertical-align: middle; margin: .15em .2em; border: 1.8px solid #555; border-radius: 8px; text-align: center; }
+.cards { display: flex; flex-wrap: wrap; gap: .6em; margin-bottom: 1mm; }
 .cd { border: 1.5px solid #8aa9a5; background: #f1f7f6; border-radius: 8px; padding: 0 .4em; }
-.wl { position: relative; height: 1.75em; border-bottom: 1.5px dashed #777; margin-top: .2em; }
+.wl { position: relative; height: 15mm; border-bottom: 1.6px solid #888; }
 .ex { font-size: 14pt; } .exk { display: inline-block; background: var(--c); color: #fff; border-radius: 6px; padding: 0 .35em; margin-right: .4em; font-size: .85em; }
-.frames { display: flex; gap: 2.5em; margin-top: 1mm; } .frames.n1 { display: block; }
+.frames { display: flex; flex-direction: column; gap: 4mm; margin-top: 3mm; }
+.fb { display: inline-block; height: 2.3em; vertical-align: middle; border-bottom: 1.8px solid #555; margin: 0 .15em; }
+.frame { line-height: 2.6; }
+.frames.n2 { flex-direction: row; flex-wrap: wrap; gap: 1mm 3em; }
 .frame { white-space: normal; }
 .ansl { min-height: 0; }
-ol.pics > li { display: flex; gap: 4mm; align-items: flex-start; margin-bottom: 2.5mm; }
-.pic { width: 38mm; flex: none; }
+ol.pics > li { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 6mm; }
+.pic { width: 52mm; flex: none; }
 .pr { flex: 1; }
 .pp b { color: #8a4a0c; }
 .hint .hw { display: inline-block; margin: 0 .25em; padding: 0 .4em; border-radius: 8px; background: #fff3d6; border: 1px solid #e8c98a; }
 .ans { visibility: hidden; color: #d12f2f; font-weight: 700; }
 body.key .ans { visibility: visible; }
-.wl .ans { position: absolute; left: .3em; bottom: .05em; white-space: nowrap; }
+.wl .ans { position: absolute; left: .3em; right: .3em; bottom: .15em; }
+.pr .wl .ans { font-size: .78em; }
 .bl .ans { display: inline-block; }
-body:not(.key) .ansl { display: none; }
+.frames { position: relative; } .ansl { position: absolute; right: 0; top: -1.7em; font-size: .8em; }
 @media print {
   @page { size: A4; margin: 0; }
   body { background: #fff; } .bar { display: none; } .sheets { padding: 0; }
@@ -150,7 +168,7 @@ body:not(.key) .ansl { display: none; }
 JS = """
 const B = document.body, S = [...document.querySelectorAll('.sheet')];
 const pick = id => { document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  S.forEach(s => s.classList.toggle('off', id !== 'all' && s.id !== 'ws' + id)); history.replaceState(null, '', '#' + id); };
+  S.forEach(s => s.classList.toggle('off', id !== 'all' && s.id !== 'ws' + id && s.id !== 'ws' + id + 'b')); history.replaceState(null, '', '#' + id); };
 document.querySelectorAll('.lb').forEach(b => b.onclick = () => pick(b.dataset.id));
 const tg = (id, cls) => { const b = document.getElementById(id); b.onclick = () => { B.classList.toggle(cls); b.classList.toggle('on'); }; };
 tg('bzy', 'nozy'); tg('bkey', 'key');
