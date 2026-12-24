@@ -152,7 +152,12 @@ async function tabMsg(body) {
 
 /* 紙本學習單：以網站學習頁面簡化，標準層與基礎層各一份，老師審查後才產出 */
 tabB5 = function (body) {
-  const c = card("紙本學習單", "", "三年級的紙本學習單會依網站的學習頁面簡化；內容審查通過後，會放在這裡下載。");
+  const c = card("紙本學習單", "", "開啟後可以選課別、切換注音、顯示老師版答案，再按「列印」（A4，建議雙面列印）。");
+  const u = (TESTBUILD ? "t/" : "") + "ws/jx.html";
+  const row = el("div", { class: "b5list" });
+  row.innerHTML = `<a class="btn b5btn" href="${u}" target="_blank" rel="noopener">📝 句型練習學習單（第七～十二課）</a>
+<p class="b5note">每個句型有介紹、圖解例句和三層練習（抄寫→圈選→造句），每課最後附綜合練習：選詞填空、照樣寫短語、句子重組、照樣造句、看圖造句。</p>`;
+  c.append(row);
   body.append(c);
 };
 

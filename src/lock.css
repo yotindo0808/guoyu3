@@ -56,3 +56,5 @@ html:not(.proj) #lockbtn,html.tmode #lockbtn{display:none}
 .mreply{white-space:pre-wrap;line-height:1.7;border-left:3px solid #5bbf8f;padding:4px 10px;margin:.4em 0;opacity:.9}
 .mrl{display:block;font-size:.82em;opacity:.75}
 .mrbox textarea{width:100%;box-sizing:border-box;font:inherit;padding:7px 10px;border-radius:8px}
+
+.b5list { margin-top: .6em; } .b5btn { display: inline-block; text-decoration: none; font-size: 1.1em; padding: .5em 1em; } .b5note { margin: .5em 0 0; color: #555; font-size: .95em; line-height: 1.6; }

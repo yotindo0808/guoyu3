@@ -1,7 +1,7 @@
 
 /* 版面構想：上方一列工具（課次、分頁、模式、注音、字級），下方一次只顯示一張卡片，用按鈕或左右鍵切換，盡量不必上下滑動 */
 /* 全站芫荽體：介面文字另存一份小字型；各課的芫荽體（--lf）與注音芫荽體（--zf）依課次子集，進入哪一課才載入 */
-@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=33dd6fa4) format("woff2"); font-display: block; }
+@font-face { font-family: "IansuiUI"; src: url(fonts/ui.woff2?v=2084cd59) format("woff2"); font-display: block; }
 :root {
   --bg: #f4f1ea;            /* 米白紙色 */
   --paper: #fffdf8;
@@ -1532,3 +1532,5 @@ html:not(.proj) #lockbtn,html.tmode #lockbtn{display:none}
 .mreply{white-space:pre-wrap;line-height:1.7;border-left:3px solid #5bbf8f;padding:4px 10px;margin:.4em 0;opacity:.9}
 .mrl{display:block;font-size:.82em;opacity:.75}
 .mrbox textarea{width:100%;box-sizing:border-box;font:inherit;padding:7px 10px;border-radius:8px}
+
+.b5list { margin-top: .6em; } .b5btn { display: inline-block; text-decoration: none; font-size: 1.1em; padding: .5em 1em; } .b5note { margin: .5em 0 0; color: #555; font-size: .95em; line-height: 1.6; }
