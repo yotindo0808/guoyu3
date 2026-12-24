@@ -2,7 +2,7 @@
 
 用法：
   python3 tools/build_ws.py test   → t/ws/jx.html（測試）
-  python3 tools/build_ws.py prod   → ws/jx.html（正式，老師確認後才做）
+  python3 tools/build_ws.py prod   → ws/jx.html（正式）
 
 題目在 tools/ws_jx.py。注音用芫荽注音字型（IVS 指定破音），多音字規則沿用各課 zyrules.py。
 """
@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import zy
 from ws_jx import WS
+from ws_jx_pat import PAT
 
 TEST = (sys.argv[1] if len(sys.argv) > 1 else "test") == "test"
 FONTS = os.environ.get("GUOYU_FONTS", os.path.join(os.path.dirname(ROOT), "fonts_src"))
@@ -70,25 +71,73 @@ def frame_html(t):
 def lines(n): return "".join('<div class="wl"></div>' for _ in range(n))
 
 
+TAGRE = re.compile(r"\[([^|\]]*)\|([^\]]*)\]")
+
+
+def tagged(t, mode, cm=None):
+    """[文字|角色] → 框＋角色標籤。mode: show（框內有字）、blank（留白，老師版顯示答案）"""
+    out, last, i = "", 0, 0
+    for m in TAGRE.finditer(t):
+        out += Z(t[last:m.start()]); tx, tg = m.group(1), m.group(2)
+        if mode == "show":
+            inner = Z(tx); w = ""
+        else:
+            inner = f'<span class="ans">{Z(tx)}</span>' if tx else ""
+            w = f' style="min-width:{max(4.2, len(tx) * 1.9 if tx else 5.5):.1f}em"'
+        box = f'<span class="tg c{(cm or {}).get(tg, i) % 4} {mode}"{w}><span class="lab">{P(tg)}</span>{inner}</span>'
+        pm = re.match(r"[，。！？」：「]+", t[m.end():]); pu = pm.group(0) if pm else ""
+        out += f'<span class="nw">{box}{Z(pu)}</span>' if pu else box
+        last = m.end() + len(pu); i += 1
+    return out + Z(t[last:])
+
+
+def pattern_face(k, X, part):
+    cm = {}
+    for t in [X["ex"], X["l3"]] + [x[1] for x in X["l1"]] + X["l2"]["items"]:
+        for m in TAGRE.finditer(t): cm.setdefault(m.group(2), len(cm))
+    h = [f'<div class="ptop{"" if part == 1 else " sm"}"><span class="pnum">{P(f"句型{k}")}</span><span class="pbig">{Z(X["pat"])}</span><span class="kind">{P(X["kind"])}</span></div>']
+    h.append(f'<div class="intro"><div class="say">🐝 {Z("這個句型是：" + X["say"])}</div>'
+             f'<div class="ex2"><span class="exk">{Z("例句")}</span>{Z(X["ex2"])}</div>'
+             f'<div class="tsent"><span class="exk">{Z("圖解")}</span>{tagged(X["ex"], "show", cm)}</div></div>')
+    if part == 2: h = h[:1]
+    if part == 1:
+      h.append(f'<h3>{Z("練習一　照著提示，把語詞寫進框框裡。")}</h3><ol class="q tl">')
+      for e, t in X["l1"]:
+        w = TAGRE.search(t).group(1)
+        h.append(f'<li><span class="hc"><span class="he">{e}</span>{Z(w)}</span><div class="tsent">{tagged(t, "blank", cm)}</div></li>')
+      h.append("</ol>"); return "".join(h)
+    h.append(f'<h3>{Z("練習二　圈出適合的詞卡，寫進框框裡。")}</h3>')
+    h.append('<div class="wc">' + "".join(f'<span class="cdn"><i>{j + 1}</i>{Z(c)}</span>' for j, c in enumerate(X["l2"]["cards"])) + '</div><ol class="q tl">')
+    h += [f'<li><div class="tsent">{tagged(t, "blank", cm)}</div></li>' for t in X["l2"]["items"]]
+    h.append(f'</ol><h3>{Z("練習三　自己想一想，照句型造句。")}</h3>')
+    h.append(f'<ol class="q tl l3"><li><div class="tsent l3">{tagged(X["l3"], "blank", cm)}</div><div class="ansl3"><span class="ans">{Z("參考：" + X["ans"])}</span></div></li>'
+             + (f'<li><div class="tsent l3">{tagged(X["l3"], "blank", cm)}</div></li>' if len(TAGRE.findall(X["l3"])) < 4 else "") + '</ol>')
+    h.append(f'<div class="chal">{Z("挑戰：遮住上面，你能自己想出一句嗎？")}</div><div class="wl"></div><div class="wl"></div>')
+    h.append('<div class="self">' + "".join(f'<span>□{P(x)}</span>' for x in ["能完成抄寫", "能自行圈選", "能依提示造句", "能背誦例句", "能自創新句"]) + "</div>")
+    return "".join(h)
+
+
 def sheet(L):
-    h = [f'<section class="sheet" id="ws{L["id"]}">']
-    h.append(f'<header><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b></div>'
-             f'<div class="who">{P("（　）年（　）班　座號（　　）　姓名：")}<span class="nm"></span></div></header>')
-    h.append(f'<div class="pats">{Z("本課句型：")}' + "".join(f'<span class="pat">{Z(p)}</span>' for p in L["pats"]) + "</div>")
-    def newpage(n):
-        h.append("</section>")
-        h.append(f'<section class="sheet p{n}" id="ws{L["id"]}-{n}"><header class="h2"><div class="ttl">{Z("三上國語句型練習")}　<b>{Z(L["no"] + "〈" + L["title"] + "〉")}</b>　{P(f"（{n}）")}</div></header>')
-    # 一、選詞填空
-    F = L["fill"]
-    h.append(f'<h2>{Z("一、選詞填空：選出適合的詞語，填在（　）裡。")}</h2>')
-    h.append('<div class="bank">' + "".join(f'<span class="bw">{Z(w)}</span>' for w in F["bank"]) + "</div><ol class='q fill'>")
-    h += [f"<li>{blankify(t)}</li>" for t in F["items"]]
-    h.append("</ol>")
-    # 二、照樣寫短語
-    def copy_item(c, num=False):
+    T = Z("三上國語句型練習") + "　<b>" + Z(L["no"] + "〈" + L["title"] + "〉") + "</b>"
+    h, n = [], [0]
+    def newpage():
+        n[0] += 1; k = n[0]
+        if k > 1: h.append("</section>")
+        sid = f'ws{L["id"]}' if k == 1 else f'ws{L["id"]}-{k}'
+        h.append(f'<section class="sheet" id="{sid}">')
+        if k == 1:
+            h.append(f'<header><div class="ttl">{T}</div><div class="who">{P("（　）年（　）班　座號（　　）　姓名：")}<span class="nm"></span></div></header>')
+            h.append(f'<div class="pats">{Z("本課句型：")}' + "".join(f'<span class="pat">{Z(p)}</span>' for p in L["pats"]) + "</div>")
+        else:
+            h.append(f'<header class="h2"><div class="ttl">{T}　{P(f"（{k}）")}</div></header>')
+    # 句型：一個句型一面
+    for i, X in enumerate(PAT.get(L["id"], [])):
+        newpage(); h.append(pattern_face(i + 1, X, 1)); newpage(); h.append(pattern_face(i + 1, X, 2))
+    # 綜合練習
+    def copy_item(c):
         ex = f'<div class="ex"><span class="exk">{Z("例")}</span>{Z(c["ex"])}</div>'
         key = f'<div class="ansl"><span class="ans">{Z("參考：" + c["ans"])}</span></div>'
-        if c.get("prac"):   # 短語：先說策略，再看圖、從詞庫選字寫
+        if c.get("prac"):
             rows = "".join(f'<div class="pr2"><span class="pe">{x["e"]}</span><div class="prb"><div class="pq">{Z(x["q"])}'
                            f'<span class="pbank">' + "".join(f'<span class="hw">{Z(w)}</span>' for w in x["bank"]) + "</span></div>"
                            f'<div class="frame">{frame_html(x["frame"])}</div></div></div>' for x in c["prac"])
@@ -97,25 +146,30 @@ def sheet(L):
         hint = (f'<div class="hint">{Z("第一句可以用：")}' + "".join(f'<span class="hw">{Z(w)}</span>' for w in c["hint"]) + "</div>") if c.get("hint") else ""
         return ex + hint + f'<div class="frames n{c["n"]}">{key}{fr}</div>'
     ph = [c for c in L["copy"] if c["kind"] == "短語"]; se = [c for c in L["copy"] if c["kind"] == "句子"]
+    newpage()
+    h.append(f'<div class="zh">{Z("綜合練習")}</div>')
+    F = L["fill"]
+    h.append(f'<h2>{Z("一、選詞填空：選出適合的詞語，填在（　）裡。")}</h2>')
+    h.append('<div class="bank">' + "".join(f'<span class="bw">{Z(w)}</span>' for w in F["bank"]) + "</div><ol class='q fill'>")
+    h += [f"<li>{blankify(t)}</li>" for t in F["items"]]
+    h.append("</ol>")
     h.append(f'<h2>{Z("二、照樣寫短語。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in ph) + "</div>")
-    newpage(2)
-    # 三、句子重組
+    newpage()
     h.append(f'<h2>{Z("三、句子重組：把語詞排成通順的句子，寫在線上。")}</h2><ol class="q ord">')
     for o in L["ord"]:
         h.append('<li><div class="cards">' + "".join(f'<span class="cd">{Z(c)}</span>' for c in o["cards"]) + "</div>"
                  f'<div class="wl"><span class="ans">{Z(o["ans"])}</span></div><div class="wl"></div></li>')
     h.append("</ol>")
-    # 四、照樣寫句子
-    h.append(f'<h2>{Z("四、照樣寫句子。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in se) + "</div>")
-    newpage(3)
-    # 四、看圖造句
+    h.append(f'<h2>{Z("四、照樣造句。")}</h2><div class="q copy">' + "".join(copy_item(c) for c in se) + "</div>")
+    newpage()
     h.append(f'<h2>{Z("五、看圖造句：用指定的句型和提示詞，寫一個句子。")}</h2><ol class="q pics">')
     for p in L["pic"]:
         h.append(f'<li>{pic_svg(p["pic"])}<div class="pr"><div class="pp">{Z("句型：")}<b>{Z(p["pat"])}</b></div>'
                  f'<div class="hint">{Z("提示：")}' + "".join(f'<span class="hw">{Z(w)}</span>' for w in p["hint"]) + "</div>"
                  f'<div class="wl"><span class="ans">{Z(p["ans"])}</span></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div></li>')
     h.append("</ol></section>")
-    h.append(f'<section class="sheet blank" id="ws{L["id"]}-4"></section>')   # 雙面列印：第四面留白，下一課從新的一張開始
+    if n[0] % 2:   # 雙面列印：補一面空白，下一課從新的一張開始
+        h.append(f'<section class="sheet blank" id="ws{L["id"]}-{n[0] + 1}"></section>')
     return "\n".join(h)
 
 
@@ -177,6 +231,41 @@ body.key .ans { visibility: visible; }
   .sheet.off { display: none; }
 }
 .sheet.off { display: none; }
+.ptop { display: flex; align-items: center; gap: 3mm; margin: 3mm 0 2mm; }
+.pnum { font-family: "N", sans-serif; background: #1f5e58; color: #fff; border-radius: 8px; padding: 0 .5em; font-size: 13pt; }
+.pbig { font-size: 21pt; font-weight: 700; color: #8a4a0c; }
+.kind { font-family: "N", sans-serif; font-size: 11pt; border: 1.5px solid #1f5e58; color: #1f5e58; border-radius: 999px; padding: 0 .6em; }
+.intro { border: 2.5px dashed #e3b75b; background: #fffbf0; border-radius: 14px; padding: 2mm 4mm 2mm; }
+.say { font-size: 14pt; line-height: 1.5; } .ex2 { font-size: 15pt; margin: 1mm 0; }
+.tsent { line-height: 1; padding: 6mm 0 1mm; font-size: 17pt; }
+.tsent > .pn, .tsent { white-space: normal; }
+.tg { position: relative; display: inline-block; min-height: 2.25em; line-height: 2.25em; padding: 0 .3em; margin: 4.5mm .12em 1mm; border: 2.2px solid; border-radius: 9px; text-align: center; vertical-align: middle; }
+.tg .lab { position: absolute; left: -2px; top: -1.55em; white-space: nowrap; font-family: "N", sans-serif; font-size: 9.5pt; line-height: 1.35; padding: 0 .4em; border-radius: 6px; color: #fff; }
+.tg.show { padding: 0 .35em; }
+.c0 { border-color: #e07a1f; } .c0 .lab { background: #e07a1f; } .c0.show { background: #fff1e2; }
+.c1 { border-color: #2f9a5b; } .c1 .lab { background: #2f9a5b; } .c1.show { background: #e8f7ee; }
+.c2 { border-color: #8a4fc0; } .c2 .lab { background: #8a4fc0; } .c2.show { background: #f3ebfb; }
+.c3 { border-color: #2d78c4; } .c3 .lab { background: #2d78c4; } .c3.show { background: #e8f1fb; }
+.tg .ans { font-size: .9em; } .nw { white-space: nowrap; }
+h3 { font-size: 13.5pt; margin: 3.5mm 0 0; font-weight: 700; color: #1f5e58; }
+ol.tl { margin: 0; padding-left: 1.5em; } ol.tl > li { margin: 0; }
+ol.tl > li::marker { font-family: "N", sans-serif; }
+.hc { display: inline-flex; align-items: center; gap: .2em; font-size: 14pt; padding: 0 .5em; border-radius: 999px; background: #fff3d6; border: 1px solid #e8c98a; margin-top: 2mm; }
+.he { font-size: 20pt; line-height: 1.2; }
+.wc { display: flex; flex-wrap: wrap; gap: 2.5mm; margin: 2mm 0 0 1.2em; }
+.cdn { border: 2px solid #8aa9a5; background: #f1f7f6; border-radius: 9px; padding: 0 .45em; font-size: 15pt; }
+.cdn i { font-style: normal; font-family: "N", sans-serif; display: inline-block; background: #1f5e58; color: #fff; border-radius: 50%; width: 1.35em; height: 1.35em; line-height: 1.35em; text-align: center; font-size: 10pt; margin-right: .3em; vertical-align: middle; }
+.tsent.l3 { padding-left: 0; } .l3 .tg.blank { min-width: 6.5em !important; min-height: 2.6em; } ol.tl.l3 > li { margin-bottom: 6mm; }
+.ansl3 { margin-left: 1em; font-size: 13pt; min-height: 0; }
+.chal { margin: 2mm 0 0; font-size: 13pt; color: #555; }
+.self { position: absolute; left: 14mm; right: 14mm; bottom: 8mm; display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-family: "N", sans-serif; font-size: 11pt; color: #444; border-top: 1.5px dashed #bbb; padding-top: 1.5mm; }
+.sheet { position: relative; }
+.zh { display: inline-block; margin-top: 3mm; font-family: "N", sans-serif; background: #1f5e58; color: #fff; border-radius: 8px; padding: 0 .6em; font-size: 13pt; }
+.pats { white-space: normal; line-height: 1.9; }
+header.h2 .ttl { font-size: 13pt; white-space: nowrap; } header.h2 .ttl b { font-size: 14pt; }
+.ptop.sm .pbig { font-size: 17pt; }
+.intro { margin-bottom: 2mm; } .tl .tsent { padding-top: 4mm; } ol.tl > li { margin-bottom: 9mm; }
+.chal + .wl { height: 18mm; } .wl + .wl { }
 .sheet.blank { display: none; }
 @media print { body.all .sheet.blank { display: block; } }
 """
